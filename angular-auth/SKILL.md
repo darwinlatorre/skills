@@ -4,7 +4,7 @@ description: "Trigger: Angular auth, cookie sessions, OIDC, login, guards, permi
 license: Apache-2.0
 metadata:
   author: "darwinlatorre_"
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Angular Auth
@@ -26,6 +26,8 @@ Use for sign-in, session lifecycle, functional guards, credential interceptors, 
 | --- | --- |
 | Login, initialization, or logout | [Session and permissions](references/session-and-permissions.md#session-lifecycle) |
 | Cookies, CSRF, or identity provider selection | [Cookie session BFF](references/cookie-session-bff.md) |
+| Social sign-in or account linking | [Social login and account linking](references/social-login-and-linking.md) |
+| Password change or account recovery | [Account management and recovery](references/account-management-and-recovery.md) |
 | Guard, permissions, or denial | [Route access](references/session-and-permissions.md#route-access) |
 | Credential interceptor | [Credential transport](references/session-and-permissions.md#credential-transport) |
 | Login fields, validation, or feedback | [Forms](../angular-forms/SKILL.md) |
