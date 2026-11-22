@@ -16,9 +16,9 @@ while read -r repository skill; do
   npx --yes skills add "$repository" --skill "$skill" --global --yes </dev/null
 done <<'SKILLS'
 vercel-labs/agent-browser agent-browser
-angular/angular angular-developer
 affaan-m/ECC api-design
 auth0/agent-skills auth0
+Leonxlnx/taste-skill design-taste-frontend
 affaan-m/ECC docker-patterns
 vercel-labs/skills find-skills
 anthropics/skills frontend-design
