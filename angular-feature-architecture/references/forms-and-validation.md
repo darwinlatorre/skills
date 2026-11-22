@@ -33,33 +33,29 @@ export class LoginPage {
 
 ```ts
 async onSubmit() {
-  const isValid = this.productForm.valid;
   this.productForm.markAllAsTouched();
-  if (!isValid) return;
+  if (!this.productForm.valid || this.saveProduct.isPending()) return;
 
-  const formValue = this.productForm.value;
-  const productLike: Partial<Product> = {
-    ...(formValue as Partial<Product>),
-    tags: formValue.tags?.toLowerCase().split(',').map((tag) => tag.trim()),
+  const { tags, ...fields } = this.productForm.getRawValue();
+  const payload = {
+    ...fields,
+    tags: tags.toLowerCase().split(',').map((tag) => tag.trim()).filter(Boolean),
   };
-
-  if (this.product().id === 'new') {
-    const product = await firstValueFrom(
-      this.productService.createProduct(productLike, this.imageFileList),
+  const id = this.product().id;
+  try {
+    const saved = await this.saveProduct.mutateAsync(
+      id === 'new' ? { mode: 'create', payload } : { mode: 'update', id, payload },
     );
-    this.router.navigate(['/admin/products', product.id]);
-  } else {
-    await firstValueFrom(this.productService.updateProduct(this.product().id, productLike));
+    if (id === 'new') void this.router.navigate(['/admin/products', saved.id]);
+  } catch {
+    // Render the mutation error in the template.
   }
-
-  this.wasSaved.set(true);
-  setTimeout(() => this.wasSaved.set(false), 3000);
 }
 ```
 
 - Validate, mark all as touched, then return early. Never submit an invalid form.
-- Normalize the payload once, before the request: trim, lowercase, split, cast `Partial<T>`.
-- Use `firstValueFrom` in async handlers instead of nesting `subscribe`.
+- Normalize the typed payload once, before the request.
+- Use `injectMutation` and read its pending and error signals. See the [form example](../assets/examples/product-details.ts) for uploads and [server state](server-state-with-tanstack-query.md) for invalidation.
 - Reset a transient feedback signal with `setTimeout`; do not leave it on.
 - On create, navigate to the created entity using the id the server returned.
 

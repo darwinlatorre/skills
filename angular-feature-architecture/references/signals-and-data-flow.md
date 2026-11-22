@@ -52,51 +52,12 @@ export class Pagination {
 - Use `linkedSignal(source)` for writable local state that must reset when the source changes, such as the active page following a route-driven `currentPage`.
 - Use `viewChild.required<ElementRef>('ref')` for template references; the template owns the `#ref`.
 
-## Load async data with `rxResource`
+## Connect local inputs to server state
 
-`rxResource` is the house pattern for server state:
-
-```ts
-export class GenderPage {
-  route = inject(ActivatedRoute);
-  paginationService = inject(PaginationService);
-  productsService = inject(ProductsService);
-
-  gender = toSignal(this.route.params.pipe(map(({ gender }) => gender)));
-
-  productsResourse$ = rxResource({
-    params: () => ({ page: this.paginationService.currentPage() - 1, gender: this.gender() }),
-    stream: ({ params }) =>
-      this.productsService.getProducts({ offset: params.page * 9, gender: params.gender }),
-  });
-}
-```
-
-- `params` returns a plain object of everything the request depends on. When any field changes, the resource reloads.
-- `stream` receives `{ params }` and returns an `Observable`. Put mapping and defaults inside the service, not the resource.
-- Read results in the template through the resource, never through a duplicate signal:
-
-```html
-@for (product of productsResourse$.value()?.products; track $index) {
-  <product-card [product]="product" />
-} @empty {
-  <p>No hay productos disponibles</p>
-}
-```
-
-- Use `error()` and `isLoading()` for failure and pending UI. Do not mirror them into extra signals.
-- `toSignal(observable, { initialValue })` converts route params, query params, or any finite observable into a signal. Use `initialValue` whenever the template renders before the first emission.
-- Use `effect()` only for side effects that must react to signals, such as redirecting on a resource error:
-
-```ts
-redirectEffect = effect(() => {
-  if (this.productResource.error()) {
-    this.router.navigate(['/admin/products']);
-  }
-});
-```
-
-- Use `firstValueFrom(observable)` when an imperative flow must await one emission: submit handlers, guards, and route decisions. Do not `subscribe()` inside a component to feed state a signal or resource already owns.
+- Use `toSignal(observable, { initialValue })` for route or query params. Read route and filter signals inside the `injectQuery` options callback so the key tracks them.
+- Read query results and status directly. See [TanStack Query](server-state-with-tanstack-query.md) for reads, writes, and migration.
+- Use `effect()` for real external side effects, not to copy query data or trigger a fetch on every change.
+- Keep imperative session checks explicit (for example, from app startup or a route guard); do not put token storage or session-changing requests in a refetchable query.
 
 ## Observable composition
 
@@ -105,7 +66,7 @@ Compose pipelines with operators, not nested subscriptions:
 | Need | Operator |
 | --- | --- |
 | Transform a response | `map` |
-| Side effect such as caching or logging | `tap` |
+| Side effect such as logging | `tap` |
 | Chain a second request from the first | `switchMap` |
 | Run requests in parallel | `forkJoin` |
 | Recover without throwing | `catchError` returning `of(fallback)` |
@@ -115,6 +76,6 @@ Keep `.pipe(...)` readable: one operator per line, `tap` for effects, `map` for 
 
 ## Naming
 
-- Name a resource `<entity>Resource` or `<entity>Resource$`; pick one and keep it consistent within the file.
+- Name query fields `<entity>Query`; name mutations by the action they perform.
 - Name computed values as nouns (`user`, `isAdmin`, `getPagesList`), not as verbs.
 - Do not encode "observable" in a signal name. Signals are called, not subscribed.

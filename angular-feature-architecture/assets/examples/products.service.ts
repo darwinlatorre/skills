@@ -1,73 +1,37 @@
-// Example: feature service with request cache, sentinel entity, and upload pipeline.
+// Example: HTTP-only product service with an upload pipeline.
 // See references/services-and-http.md
 
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { forkJoin, map, Observable, of, switchMap, tap } from 'rxjs';
+import { forkJoin, map, type Observable, of, switchMap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { User } from '../../auth/interfaces/user.interface';
-import { Gender, Product, ProductsResponse } from '../interfaces/product.interface';
+import type { Product, ProductListOptions, ProductsResponse } from '../interfaces/product.interface';
 
 const baseUrl = environment.baseUrl;
 
-interface Options {
-  limit?: number;
-  offset?: number;
-  gender?: string;
+export function normalizeProductListOptions(
+  { limit = 9, offset = 0, gender = '' }: ProductListOptions = {},
+): Required<ProductListOptions> {
+  return { limit, offset, gender };
 }
-
-const emptyProduct: Product = {
-  id: 'new',
-  title: '',
-  price: 0,
-  description: '',
-  slug: '',
-  stock: 0,
-  sizes: [],
-  gender: Gender.Men,
-  tags: [],
-  images: [],
-  user: {} as User,
-};
 
 @Injectable({ providedIn: 'root' })
 export class ProductsService {
-  private http = inject(HttpClient);
+  private readonly http = inject(HttpClient);
 
-  private productsCache = new Map<string, ProductsResponse>();
-  private productCache = new Map<string, Product>();
-
-  getProducts(options: Options): Observable<ProductsResponse> {
-    const { limit = 9, offset = 0, gender = '' } = options;
-    const key = `${limit}-${offset}-${gender}`;
-
-    if (this.productsCache.has(key)) {
-      return of(this.productsCache.get(key)!);
-    }
-
-    return this.http
-      .get<ProductsResponse>(`${baseUrl}/products`, { params: { limit, offset, gender } })
-      .pipe(tap((response) => this.productsCache.set(key, response)));
+  getProducts(options: ProductListOptions = {}): Observable<ProductsResponse> {
+    return this.http.get<ProductsResponse>(`${baseUrl}/products`, {
+      params: normalizeProductListOptions(options),
+    });
   }
 
   getProductBySlug(slug: string): Observable<Product> {
-    if (this.productCache.has(slug)) {
-      return of(this.productCache.get(slug)!);
-    }
-
-    return this.http
-      .get<Product>(`${baseUrl}/products/${slug}`)
-      .pipe(tap((product) => this.productCache.set(slug, product)));
+    return this.http.get<Product>(`${baseUrl}/products/${encodeURIComponent(slug)}`);
   }
 
   getProductById(id: string): Observable<Product> {
-    if (id === 'new') return of(emptyProduct);
-    if (this.productCache.has(id)) return of(this.productCache.get(id)!);
-
-    return this.http
-      .get<Product>(`${baseUrl}/products/${id}`)
-      .pipe(tap((product) => this.productCache.set(id, product)));
+    return this.http.get<Product>(`${baseUrl}/products/${encodeURIComponent(id)}`);
   }
 
   createProduct(productLike: Partial<Product>, imageFileList?: FileList): Observable<Product> {
@@ -76,7 +40,6 @@ export class ProductsService {
     return this.uploadImages(imageFileList).pipe(
       map((imageNames) => ({ ...productLike, images: [...currentImages, ...imageNames] })),
       switchMap((payload) => this.http.post<Product>(`${baseUrl}/products`, payload)),
-      tap((product) => this.updateProductCache(product)),
     );
   }
 
@@ -89,29 +52,23 @@ export class ProductsService {
 
     return this.uploadImages(imageFileList).pipe(
       map((imageNames) => ({ ...productLike, images: [...currentImages, ...imageNames] })),
-      switchMap((payload) => this.http.patch<Product>(`${baseUrl}/products/${id}`, payload)),
-      tap((product) => this.updateProductCache(product)),
+      switchMap((payload) =>
+        this.http.patch<Product>(`${baseUrl}/products/${encodeURIComponent(id)}`, payload)),
     );
   }
 
-  updateProductCache(product: Product): void {
-    this.productCache.set(product.id, product);
-
-    this.productsCache.forEach((response) => {
-      response.products = response.products.map((current) =>
-        current.id === product.id ? product : current,
-      );
-    });
+  deleteProduct(id: string): Observable<void> {
+    return this.http.delete<void>(`${baseUrl}/products/${encodeURIComponent(id)}`);
   }
 
-  uploadImages(images?: FileList): Observable<string[]> {
-    if (!images) return of([]);
+  private uploadImages(images?: FileList): Observable<string[]> {
+    if (!images?.length) return of([]);
 
     const uploads = Array.from(images).map((file) => this.uploadImage(file));
     return forkJoin(uploads);
   }
 
-  uploadImage(imageFile: File): Observable<string> {
+  private uploadImage(imageFile: File): Observable<string> {
     const formData = new FormData();
     formData.append('file', imageFile);
 

@@ -1,14 +1,19 @@
-<h1 class="text-3xl font-bold">Todos los productos {{ paginationService.currentPage() }}</h1>
-<h2 class="text-xl mb-5">Para todos los gustos</h2>
+<h1 class="text-3xl font-bold">All products</h1>
 
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 mt-2 gap-3">
-  @for (product of productsResource.value()?.products; track product.id) {
-    <product-card [product]="product" />
-  } @empty {
-    <p>No hay productos disponibles</p>
+@if (productsQuery.data(); as result) {
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 mt-2 gap-3">
+    @for (product of result.products; track product.id) {
+      <product-card [product]="product" />
+    } @empty {
+      <p>No products available.</p>
+    }
+  </div>
+  <app-pagination [pages]="result.pages" [currentPage]="paginationService.currentPage()" />
+  @if (productsQuery.isError()) {
+    <p role="status">Could not refresh products. Showing cached data.</p>
   }
-</div>
-
-<app-pagination
-  [pages]="productsResource.value()?.pages ?? 0"
-  [currentPage]="paginationService.currentPage()" />
+} @else if (productsQuery.isPending()) {
+  <p role="status">Loading products…</p>
+} @else if (productsQuery.isError()) {
+  <p role="alert">Could not load products.</p>
+}

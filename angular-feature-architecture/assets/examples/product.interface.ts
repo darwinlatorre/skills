@@ -3,6 +3,12 @@
 
 import { User } from '../../auth/interfaces/user.interface';
 
+export interface ProductListOptions {
+  limit?: number;
+  offset?: number;
+  gender?: string;
+}
+
 export interface ProductsResponse {
   count: number;
   pages: number;

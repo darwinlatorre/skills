@@ -1,9 +1,8 @@
-// Example: private signals with public computed projections, plus rxResource.
+// Example: private session signals with public computed projections.
 // See references/signals-and-data-flow.md
 
 import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
 import { catchError, map, Observable, of } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
@@ -20,10 +19,6 @@ export class AuthService {
   private _token = signal<string | null>(localStorage.getItem('token'));
 
   private http = inject(HttpClient);
-
-  checkStatusResource = rxResource({
-    stream: () => this.checkStatus(),
-  });
 
   authStatus = computed<AuthStatus>(() => {
     if (this._authStatus() === 'checking') return 'checking';

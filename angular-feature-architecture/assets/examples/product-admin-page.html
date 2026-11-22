@@ -1,5 +1,11 @@
-@if (productResource.value(); as product) {
-  <product-details [product]="product" />
-} @else if (productResource.isLoading()) {
-  <span class="loading loading-spinner loading-lg"></span>
+@if (isNew()) {
+  <product-details [product]="draft" />
+} @else if (productQuery.data(); as product) {
+  @for (item of [product]; track item.id) {
+    <product-details [product]="item" />
+  }
+} @else if (productQuery.isError()) {
+  <p role="alert">Could not load the product.</p>
+} @else if (productQuery.isLoading()) {
+  <p role="status">Loading product…</p>
 }

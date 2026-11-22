@@ -19,10 +19,10 @@ Rows marked **added** are deliberate extensions of this skill, not patterns obse
 | Lazy feature routes and default export | [routing](routing-and-layouts.md) | [`auth.routes.ts`](../assets/examples/auth.routes.ts), [`app.routes.ts`](../assets/examples/app.routes.ts) |
 | Environment contract | [environments](environment-configuration.md) | [`../assets/environment/`](../assets/environment/) |
 | Private signals plus computed | [signals](signals-and-data-flow.md) | [`auth.service.ts`](../assets/examples/auth.service.ts) |
-| `rxResource` page state | [signals](signals-and-data-flow.md) | [`home-page.ts`](../assets/examples/home-page.ts) |
+| TanStack Query page state and mutations (added; replaces the source's resource and cache patterns) | [server state](server-state-with-tanstack-query.md) | [`home-page.ts`](../assets/examples/home-page.ts), [`products.mutations.ts`](../assets/examples/products.mutations.ts) |
 | Route and query params as signals | [signals](signals-and-data-flow.md) | [`pagination.service.ts`](../assets/examples/pagination.service.ts) |
 | Effect-driven redirect | [signals](signals-and-data-flow.md) | [`product-admin-page.ts`](../assets/examples/product-admin-page.ts) |
-| Service with request cache | [services](services-and-http.md) | [`products.service.ts`](../assets/examples/products.service.ts) |
+| HTTP service without a manual cache (adapted) | [services](services-and-http.md) | [`products.service.ts`](../assets/examples/products.service.ts) |
 | Upload pipeline | [services](services-and-http.md) | [`products.service.ts`](../assets/examples/products.service.ts) |
 | Functional interceptor | [services](services-and-http.md) | [`auth.interceptor.ts`](../assets/examples/auth.interceptor.ts) |
 | Functional `canMatch` guard | [services](services-and-http.md) | [`is-admin-guard.ts`](../assets/examples/is-admin-guard.ts) |
@@ -47,7 +47,7 @@ Rows marked **added** are deliberate extensions of this skill, not patterns obse
 | Reads `lastAuthCheck` and never uses it | `AuthService.checkStatus` | Remove it or implement the intended expiry. |
 | Route component repeated for every page inside a lazy group, no `loadComponent` | feature route files | Acceptable; add `loadComponent` only when page-level splitting is measured as useful. |
 | `Observable<Boolean>` with a boxed type | `AuthService` | Use `Observable<boolean>`. |
-| Resource name typo `productsResourse$` | several pages | Name resources `productsResource`. |
+| Resource name typo `productsResourse$` | several pages | Name TanStack observers `<entity>Query`. |
 | No per-component `.spec.ts`; only `app.spec.ts` | whole `src/` | Add a spec for each new behavior; absence in the source is not a convention. |
 | Form error label lives under `shared/components/pagination/` | `shared/` | It is not pagination-specific; place it directly under `shared/components/`. |
 

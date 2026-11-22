@@ -5,7 +5,7 @@
 - Make business capabilities recognizable from the directory tree (Screaming Architecture).
 - Allow distinct experiences such as `store-front/` and `admin-dashboard/` to compose capabilities such as `products/`.
 - Keep bootstrap and application composition small. Do not add a mandatory `features/` wrapper or `core/` folder merely to match a template.
-- Create `components/`, `pages/`, `services/`, `interfaces/`, `guards/`, `pipes/`, and `layouts/` only when their contents justify them.
+- Create `components/`, `pages/`, `services/`, `queries/`, `interfaces/`, `guards/`, `pipes/`, and `layouts/` only when their contents justify them.
 - Apply the same ownership and naming rules across features; do not require identical subfolders.
 
 ## Co-locate components
@@ -27,7 +27,7 @@
 
 ## Control dependencies
 
-- Keep HTTP access and data/cache policies in feature-owned services, not templates. Keep presentation and form coordination close to the page or component.
+- Keep HTTP in feature services and server-state policy in the owning feature's `queries/`. Keep presentation and form coordination close to the page or component.
 - Keep product-specific models, services, and components in `products/` even when multiple experiences consume them.
 - Put an element in `shared/` only when it is business-neutral and has demonstrated cross-feature reuse. Do not move business logic there to shorten imports.
 - Consume another feature's reusable capabilities, not its pages or layouts. Avoid circular imports.
@@ -48,6 +48,10 @@ src/app/
         product-card.spec.ts
     services/
       products.service.ts
+    queries/
+      products.keys.ts
+      products.queries.ts
+      products.mutations.ts
     interfaces/
       product.interface.ts
   store-front/

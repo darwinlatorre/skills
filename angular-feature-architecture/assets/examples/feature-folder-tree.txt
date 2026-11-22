@@ -1,7 +1,7 @@
 src/app/
 ├── app.ts                  # Root shell: <router-outlet /> only
 ├── app.html
-├── app.config.ts           # Router, HTTP, interceptors
+├── app.config.ts           # Router, HTTP, interceptors, QueryClient
 ├── app.routes.ts           # Lazy feature boundaries
 │
 ├── products/               # Business capability, reusable across experiences
@@ -15,6 +15,10 @@ src/app/
 │   │   └── product.interface.ts
 │   ├── pipes/
 │   │   └── product-image-pipe.ts
+│   ├── queries/
+│   │   ├── products.keys.ts
+│   │   ├── products.queries.ts
+│   │   └── products.mutations.ts
 │   └── services/
 │       └── products.service.ts
 │

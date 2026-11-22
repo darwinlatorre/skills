@@ -1,12 +1,14 @@
-// Example: route param as a signal, resource keyed by it, effect for redirect.
+// Example: route-driven detail query and local create mode.
 // See references/signals-and-data-flow.md
 
-import { Component, effect, inject } from '@angular/core';
-import { rxResource, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
+import { injectQuery } from '@tanstack/angular-query';
 import { map } from 'rxjs';
 
-import { ProductsService } from '../../../products/services/products.service';
+import { Gender } from '../../../products/interfaces/product.interface';
+import { ProductsQueries } from '../../../products/queries/products.queries';
 import { ProductDetails } from './product-details/product-details';
 
 @Component({
@@ -15,20 +17,19 @@ import { ProductDetails } from './product-details/product-details';
   templateUrl: './product-admin-page.html',
 })
 export class ProductAdminPage {
-  private activatedRoute = inject(ActivatedRoute);
-  private router = inject(Router);
-  private productsService = inject(ProductsService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly queries = inject(ProductsQueries);
 
-  productId = toSignal(this.activatedRoute.params.pipe(map((params) => params['id'])));
-
-  productResource = rxResource({
-    params: () => ({ id: this.productId() }),
-    stream: ({ params }) => this.productsService.getProductById(params.id),
+  readonly productId = toSignal(this.route.paramMap.pipe(map((params) => params.get('id'))), {
+    initialValue: null,
   });
+  readonly isNew = computed(() => this.productId() === 'new');
+  readonly productQuery = injectQuery(() =>
+    this.queries.detail('id', this.isNew() ? null : this.productId()),
+  );
 
-  redirectEffect = effect(() => {
-    if (this.productResource.error()) {
-      this.router.navigate(['/admin/products']);
-    }
-  });
+  readonly draft = {
+    id: 'new', title: '', description: '', slug: '', price: 0, stock: 0,
+    sizes: [], images: [], tags: [], gender: Gender.Men,
+  };
 }

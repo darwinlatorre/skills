@@ -3,8 +3,9 @@
 
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
-import { rxResource, toSignal } from '@angular/core/rxjs-interop';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, type CanMatchFn } from '@angular/router';
+import { injectQuery } from '@tanstack/angular-query';
 import { firstValueFrom, forkJoin, map, switchMap, tap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';

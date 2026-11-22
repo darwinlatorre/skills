@@ -1,11 +1,11 @@
-// Example: container page. Owns the resource, composes presentational children.
+// Example: paginated server state in a container page.
 // See references/components-and-templates.md and references/signals-and-data-flow.md
 
 import { Component, inject } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { injectQuery } from '@tanstack/angular-query';
 
 import { ProductCard } from '../../../products/components/product-card/product-card';
-import { ProductsService } from '../../../products/services/products.service';
+import { ProductsQueries } from '../../../products/queries/products.queries';
 import { Pagination } from '../../../shared/components/pagination/pagination';
 import { PaginationService } from '../../../shared/components/pagination/pagination.service';
 
@@ -15,11 +15,10 @@ import { PaginationService } from '../../../shared/components/pagination/paginat
   templateUrl: './home-page.html',
 })
 export class HomePage {
-  productsService = inject(ProductsService);
-  paginationService = inject(PaginationService);
-
-  productsResource = rxResource({
-    params: () => ({ page: this.paginationService.currentPage() - 1 }),
-    stream: ({ params }) => this.productsService.getProducts({ offset: params.page * 9 }),
-  });
+  private readonly queries = inject(ProductsQueries);
+  readonly paginationService = inject(PaginationService);
+  readonly productsQuery = injectQuery(() => this.queries.list({
+    limit: 9,
+    offset: (this.paginationService.currentPage() - 1) * 9,
+  }));
 }

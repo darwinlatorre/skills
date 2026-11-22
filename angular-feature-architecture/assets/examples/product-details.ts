@@ -4,11 +4,11 @@
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
+import { injectMutation } from '@tanstack/angular-query';
 
 import { ProductCarousel } from '../../../../products/components/product-carousel/product-carousel';
-import { Product } from '../../../../products/interfaces/product.interface';
-import { ProductsService } from '../../../../products/services/products.service';
+import { Gender, type Product, Size } from '../../../../products/interfaces/product.interface';
+import { ProductsMutations } from '../../../../products/queries/products.mutations';
 import { FormErrorLabel } from '../../../../shared/components/form-error-label/form-error-label';
 import { FormUtils } from '../../../../utils/form-utils';
 
@@ -18,30 +18,31 @@ import { FormUtils } from '../../../../utils/form-utils';
   templateUrl: './product-details.html',
 })
 export class ProductDetails implements OnInit {
-  product = input.required<Product>();
+  product = input.required<Omit<Product, 'user'>>();
 
   private router = inject(Router);
-  private productsService = inject(ProductsService);
+  private readonly mutations = inject(ProductsMutations);
   private formBuilder = inject(FormBuilder);
 
+  readonly saveProduct = injectMutation(() => this.mutations.save());
   wasSaved = signal(false);
   tempImages = signal<string[]>([]);
   imageFileList: FileList | undefined;
 
   imagesToCarousel = computed(() => [...this.product().images, ...this.tempImages()]);
 
-  readonly sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+  readonly sizes = Object.values(Size);
 
-  productForm = this.formBuilder.group({
+  productForm = this.formBuilder.nonNullable.group({
     title: ['', Validators.required],
     description: ['', Validators.required],
     slug: ['', [Validators.required, Validators.pattern(FormUtils.slugPattern)]],
     price: [0, [Validators.required, Validators.min(0)]],
     stock: [0, [Validators.required, Validators.min(0)]],
-    sizes: [['']],
-    images: [[]],
+    sizes: this.formBuilder.nonNullable.control<Size[]>([]),
+    images: this.formBuilder.nonNullable.control<string[]>([]),
     tags: [''],
-    gender: ['men', [Validators.required, Validators.pattern(/men|women|kid|unisex/)]],
+    gender: [Gender.Men, [Validators.required, Validators.pattern(/^(men|women|kid|unisex)$/)]],
   });
 
   ngOnInit(): void {
@@ -59,7 +60,7 @@ export class ProductDetails implements OnInit {
     });
   }
 
-  onSizeClicked(size: string): void {
+  onSizeClicked(size: Size): void {
     const current = [...(this.productForm.value.sizes ?? [])];
     const index = current.indexOf(size);
 
@@ -76,25 +77,26 @@ export class ProductDetails implements OnInit {
   }
 
   async onSubmit(): Promise<void> {
-    const isValid = this.productForm.valid;
     this.productForm.markAllAsTouched();
-    if (!isValid) return;
+    if (!this.productForm.valid || this.saveProduct.isPending()) return;
 
-    const formValue = this.productForm.value;
+    const formValue = this.productForm.getRawValue();
     const payload: Partial<Product> = {
-      ...(formValue as Partial<Product>),
-      tags: formValue.tags?.toLowerCase().split(',').map((tag) => tag.trim()),
+      ...formValue,
+      tags: formValue.tags.toLowerCase().split(',').map((tag) => tag.trim()).filter(Boolean),
     };
 
-    if (this.product().id === 'new') {
-      const created = await firstValueFrom(
-        this.productsService.createProduct(payload, this.imageFileList),
+    const id = this.product().id;
+    const files = this.imageFileList;
+    this.wasSaved.set(false);
+    try {
+      const saved = await this.saveProduct.mutateAsync(
+        id === 'new' ? { mode: 'create', payload, files } : { mode: 'update', id, payload, files },
       );
-      this.router.navigate(['/admin/products', created.id]);
-    } else {
-      await firstValueFrom(
-        this.productsService.updateProduct(this.product().id, payload, this.imageFileList),
-      );
+      if (id === 'new') void this.router.navigate(['/admin/products', saved.id]);
+    } catch {
+      // The mutation exposes the error to the template.
+      return;
     }
 
     this.wasSaved.set(true);

@@ -53,11 +53,11 @@ Build UI bottom-up and let pages compose:
 shared/components/pagination          <- business-neutral, any feature
 products/components/product-card      <- presentational, product data in
 products/components/product-table     <- presentational, collection in
-store-front/pages/home-page           <- container: service + resource + composition
+store-front/pages/home-page           <- container: query + composition
 ```
 
 - **Presentational components** receive data only through `input()`. They inject no feature service and own no HTTP. `ProductCard`, `ProductTable`, and `ProductCarousel` follow this.
-- **Container pages** inject services, own resources, and pass data down. `HomePage`, `GenderPage`, and `ProductsAdminPage` follow this.
+- **Container pages** own queries and pass results down. `HomePage` observes pagination and composes cards without calling `HttpClient`.
 - A component may inject a service when it *is* the shell for that concern, such as `FrontNavbar` reading `AuthService`. Keep that exception visible and rare.
 - `shared/` holds only business-neutral UI (`pagination`, `form-error-label`, a logging interceptor). Business logic stays in its owning feature.
 - Do not create a component before a second consumer exists. Extract on the second use, not the first guess.
@@ -79,7 +79,7 @@ Rules:
 - The level decides extraction, not location. Every file still lives in its owning feature under `components/`, `pages/`, or `layouts/`.
 - Never create `src/app/atoms/`, `molecules/`, or `organisms/`. Global technical folders break ownership and force cross-feature imports.
 - Use the ladder bottom-up: a unit is an atom until a second element joins it, a molecule until it owns a section, an organism until it is routed.
-- A page is the only level allowed to inject a feature service and orchestrate data. If an atom or molecule needs a service, it is misclassified.
+- Keep server reads in container pages and allow a smart form to own its mutation. Presentational units stay independent of feature data access.
 - Business-neutral atoms that proved reuse move to `shared/`; the rest stay where the business lives.
 - Do not split for symmetry. Two atoms used once are one molecule.
 
