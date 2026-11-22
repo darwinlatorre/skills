@@ -6,7 +6,7 @@ Use the [single-field example](../assets/examples/minimal-submit.md) for the def
 
 - For Reactive Forms, import `ReactiveFormsModule` locally and initialize a typed form with `FormBuilder` at the field declaration.
 - Mark controls touched before checking validity. Block submissions while the form is invalid, validation is pending, or a save is in flight.
-- Normalize the typed payload once. Read pending, error, and success from the mutation instead of duplicating its state. If the create flow navigates, use the identifier returned by the server.
+- Map form values to the operation's write DTO once; do not spread response models into requests. Read pending, error, and success from the mutation instead of duplicating its state. If the create flow navigates, use the identifier returned by the server.
 - Use [Data Access](../../angular-data-access/references/server-state-with-tanstack-query.md) for business writes and invalidation. For authentication actions, follow [Auth](../../angular-auth/SKILL.md).
 
 ## Validation and error display
@@ -19,7 +19,8 @@ Use the [single-field example](../assets/examples/minimal-submit.md) for the def
 
 - Patch a new array for multi-select values; do not mutate the value exposed by the form in place.
 - Keep free-text tags as text until submission, then normalize them for the API.
-- Keep `FileList` separate when the form's payload is JSON. The mutation passes the files to the service, which merges uploaded names into the request. See the [advanced form](../assets/examples/product-details.ts) only when the task needs those behaviors.
+- Convert `FileList` to `readonly File[]` at the input boundary and pass the files separately from the JSON DTO. Omit untouched image fields on PATCH; consult [upload semantics](../../angular-data-access/references/services-and-http.md#compose-writes-with-uploads) when adding or removing images.
+- Use the [advanced form](../assets/examples/product-details.ts) only when the task needs these behaviors.
 
 ## Testing forms
 

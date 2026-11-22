@@ -2,14 +2,15 @@ import { inject, Injectable } from '@angular/core';
 import { mutationOptions, QueryClient } from '@tanstack/angular-query';
 import { firstValueFrom } from 'rxjs';
 
-import type { Product } from '../interfaces/product.interface';
+import type { CreateProductDto } from '../dto/create-product.dto';
+import type { UpdateProductDto } from '../dto/update-product.dto';
 import { ProductsService } from '../services/products.service';
 import { productKeys } from './products.keys';
 
-type SaveProduct = {
-  payload: Partial<Product>;
-  files?: FileList;
-} & ({ mode: 'create' } | { mode: 'update'; id: string });
+type SaveProduct = { files?: readonly File[] } & (
+  | { mode: 'create'; payload: CreateProductDto }
+  | { mode: 'update'; id: string; payload: UpdateProductDto }
+);
 
 @Injectable({ providedIn: 'root' })
 export class ProductsMutations {

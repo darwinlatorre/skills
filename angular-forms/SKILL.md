@@ -4,7 +4,7 @@ description: "Trigger: Angular forms, Reactive Forms, Signal Forms, validators, 
 license: Apache-2.0
 metadata:
   author: "darwinlatorre_"
-  version: "1.0.3"
+  version: "1.0.4"
 ---
 
 # Angular Forms

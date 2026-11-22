@@ -5,7 +5,7 @@
 - Make business capabilities recognizable from the directory tree (Screaming Architecture).
 - Allow distinct experiences such as `store-front/` and `admin-dashboard/` to compose capabilities such as `products/`.
 - Keep bootstrap and application composition small. Do not add a mandatory `features/` wrapper or `core/` folder merely to match a template.
-- Create `components/`, `pages/`, `services/`, `queries/`, `interfaces/`, `guards/`, `pipes/`, and `layouts/` only when their contents justify them.
+- Create technical folders such as `services/`, `queries/`, `dto/`, and `interfaces/` only when their contents justify them.
 - Apply the same ownership and naming rules across features; do not require identical subfolders.
 
 ## Co-locate components
@@ -42,6 +42,9 @@ src/app/
         product-card.html
         product-card.css
         product-card.spec.ts
+    dto/
+      create-product.dto.ts
+      update-product.dto.ts
     services/
       products.service.ts
     queries/

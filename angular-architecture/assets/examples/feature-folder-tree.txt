@@ -11,6 +11,9 @@ src/app/
 │   │   │   └── product-card.html
 │   │   ├── product-carousel/
 │   │   └── product-table/
+│   ├── dto/
+│   │   ├── create-product.dto.ts
+│   │   └── update-product.dto.ts
 │   ├── interfaces/
 │   │   └── product.interface.ts
 │   ├── pipes/

@@ -8,6 +8,7 @@
 | Template | `<name>.html` | — |
 | Service | `<name>.service.ts` | `<Name>Service` |
 | Interface | `<name>.interface.ts` | `<Name>` |
+| Write DTO | `<operation>-<entity>.dto.ts` | `<Operation><Entity>Dto` |
 | Enum | inside `<name>.interface.ts` | `<Name>` |
 | Pipe | `<name>-pipe.ts` | `<Name>Pipe` |
 | Guard | `<name>-guard.ts` | `<name>Guard` |

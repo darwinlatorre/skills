@@ -22,7 +22,8 @@ Use `provideHttpClient()` or `provideHttpClient(withInterceptors([...]))` if fun
 
 | Location | Responsibility |
 | --- | --- |
-| `products/interfaces/product.interface.ts` | DTOs and `ProductListOptions` |
+| `products/dto/` | Write DTOs for POST and PATCH |
+| `products/interfaces/product.interface.ts` | Response models and `ProductListOptions` |
 | `products/services/products.service.ts` | `HttpClient` calls, request mapping, and uploads; no cache |
 | `products/queries/products.keys.ts` | Cache key factory |
 | `products/queries/products.queries.ts` | Reusable `queryOptions` for reads |
@@ -44,6 +45,7 @@ See [transport](../assets/examples/products.service.ts), [keys](../assets/exampl
 ## Writes and invalidation
 
 - Call `injectMutation` from an injection context; submit from the user action. See [Forms](../../angular-forms/SKILL.md) for input and feedback.
+- Type mutation variables with the write DTO for each operation and preserve the service's response type. Reuse the HTTP normalization helper for query keys.
 - Invalidate on success, not before the request. A prefix such as `productKeys.all` covers paginated lists and both detail lookup modes. Narrow it when the affected keys are known.
 - Invalidation marks matches stale and normally refetches active queries. Return the invalidation promise to keep the mutation pending through those refetches. Navigate away from a deleted entity's detail view rather than treating its subsequent 404 as a failed delete.
 - See [Auth](../../angular-auth/references/session-and-permissions.md#session-lifecycle) for explicit session checks and the browser-only startup example.

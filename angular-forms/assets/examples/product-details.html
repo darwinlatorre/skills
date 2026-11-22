@@ -47,6 +47,7 @@
     <product-carousel [images]="imagesToCarousel()" />
 
     <input type="file" multiple accept="image/*" class="file-input file-input-bordered w-full mt-4"
+      [disabled]="saveProduct.isPending()"
       (change)="onFilesChanged($event)" />
   </div>
 </form>

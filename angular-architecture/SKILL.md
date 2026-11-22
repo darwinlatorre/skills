@@ -4,7 +4,7 @@ description: "Trigger: Angular feature structure, routing, layouts, environments
 license: Apache-2.0
 metadata:
   author: "darwinlatorre_"
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # Angular Architecture
