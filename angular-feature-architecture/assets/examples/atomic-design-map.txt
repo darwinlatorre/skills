@@ -1,0 +1,30 @@
+Atomic Design as a philosophy, not a folder tree.
+
+The five levels decide WHEN to split a component.
+Ownership decides WHERE the file lives.
+There is no src/app/atoms/, molecules/, or organisms/.
+
+LEVEL      QUESTION                                  FILE LIVES IN
+---------  ----------------------------------------  ------------------------------------------
+Atom       Renders alone, knows no business?         shared/components/form-error-label/
+Molecule   A few atoms forming one meaningful unit?  products/components/product-card/
+Organism   A group owning a page section?            products/components/product-table/
+Template   A persistent shell for routed content?    store-front/layouts/store-front-layout/
+Page       Loads data and composes the rest?         store-front/pages/home-page/
+
+Composition direction (as observed in the reference implementation):
+
+  form-error-label  ->  product-details   ->  product-admin-page
+       atom               organism              page
+
+  product-card      ->  home-page
+     molecule             page
+
+  product-table     ->  products-admin-page
+     organism              page
+
+Rules:
+- Extract on the second consumer, not the first guess.
+- Only a page injects a feature service and orchestrates data.
+- A business-neutral unit that proved reuse moves to shared/.
+- Never mirror the levels as directories.

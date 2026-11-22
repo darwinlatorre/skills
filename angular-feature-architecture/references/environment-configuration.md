@@ -25,7 +25,7 @@ src/environments/
   environment.interface.ts
 ```
 
-Use the [environment contract template](../assets/environment.interface.ts) and [canonical environment template](../assets/environment.ts) as starting points for the corresponding files under `src/environments/`.
+Use the [environment contract template](../assets/environment/environment.interface.ts) and [canonical environment template](../assets/environment/environment.ts) as starting points for the corresponding files under `src/environments/`.
 
 Apply the same contract in `environment.development.ts`, using its appropriate public configuration. Example URLs are placeholders, not deployment destinations. Add properties only when required; do not invent flags or credentials.
 
@@ -33,7 +33,7 @@ Apply the same contract in `environment.development.ts`, using its appropriate p
 
 - Inspect `angular.json`, package scripts, and existing configuration before editing replacements.
 - In the agreed pattern, `environment.ts` contains production configuration and development replaces it with `environment.development.ts`.
-- Merge the entries from the [development replacement fragment](../assets/development-file-replacements.json) into the development build configuration's `fileReplacements` array. Do not overwrite other build options or replacement entries; the fragment is not a complete `angular.json`.
+- Merge the entries from the [development replacement fragment](../assets/environment/development-file-replacements.json) into the development build configuration's `fileReplacements` array. Do not overwrite other build options or replacement entries; the fragment is not a complete `angular.json`.
 
 - Verify serve targets point to the corresponding build configurations.
 - When build defaults to production and serve defaults to development, `ng build` uses the canonical production file and `ng serve` uses the development replacement. Do not assume those defaults without checking.

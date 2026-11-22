@@ -18,6 +18,13 @@
 - Use descriptive, consistent kebab-case file and folder names. Preserve the project's Angular filename convention; do not mandate legacy `.component.ts` suffixes.
 - Use `layouts/` consistently rather than mixing singular and plural folder names.
 
+## Apply Atomic Design without its folders
+
+- Use atom, molecule, organism, template, and page as composition levels, not directory names.
+- Keep every level inside its owning feature. Do not create global `atoms/`, `molecules/`, or `organisms/`; that reintroduces technical folders and cross-feature imports.
+- The level answers *when* to extract. Ownership answers *where* the file lives.
+- Read [components and templates](components-and-templates.md#atomic-design-as-a-philosophy-not-a-folder-tree) for the level-to-folder mapping.
+
 ## Control dependencies
 
 - Keep HTTP access and data/cache policies in feature-owned services, not templates. Keep presentation and form coordination close to the page or component.

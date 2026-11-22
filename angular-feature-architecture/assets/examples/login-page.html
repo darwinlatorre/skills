@@ -1,0 +1,27 @@
+<form class="flex flex-col gap-2" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+  <label class="input validator">
+    <input type="email" placeholder="Correo electronico" formControlName="email" />
+  </label>
+
+  <label class="input validator">
+    <input type="password" placeholder="Password" formControlName="password" />
+  </label>
+
+  <button type="submit" class="btn btn-secondary" [disabled]="isPosting()">
+    @if (isPosting()) {
+      <span class="loading loading-spinner loading-sm"></span>
+    }
+    Login
+  </button>
+
+  <p class="text-slate-700">
+    ¿No tienes cuenta?
+    <a routerLink="/auth/register" class="text-secondary">Crea una aqui</a>
+  </p>
+</form>
+
+@if (hasError()) {
+  <div role="alert" class="alert alert-error fixed bottom-5 right-5 w-52">
+    <span>Por favor, revise la informacion ingresada</span>
+  </div>
+}

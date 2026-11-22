@@ -1,0 +1,63 @@
+src/app/
+├── app.ts                  # Root shell: <router-outlet /> only
+├── app.html
+├── app.config.ts           # Router, HTTP, interceptors
+├── app.routes.ts           # Lazy feature boundaries
+│
+├── products/               # Business capability, reusable across experiences
+│   ├── components/
+│   │   ├── product-card/
+│   │   │   ├── product-card.ts
+│   │   │   └── product-card.html
+│   │   ├── product-carousel/
+│   │   └── product-table/
+│   ├── interfaces/
+│   │   └── product.interface.ts
+│   ├── pipes/
+│   │   └── product-image-pipe.ts
+│   └── services/
+│       └── products.service.ts
+│
+├── store-front/            # Distinct application experience
+│   ├── components/
+│   │   └── front-navbar/
+│   ├── layouts/
+│   │   └── store-front-layout/
+│   ├── pages/
+│   │   ├── home-page/
+│   │   ├── gender-page/
+│   │   ├── product-page/
+│   │   └── not-found-page/
+│   └── store-front.routes.ts
+│
+├── admin-dashboard/        # Second experience, composes products/
+│   ├── layouts/
+│   ├── pages/
+│   │   ├── products-admin-page/
+│   │   └── product-admin-page/
+│   │       └── product-details/   # Page-private component
+│   └── admin-dashboard.routes.ts
+│
+├── auth/                   # Cross-cutting capability
+│   ├── guards/
+│   ├── interceptors/
+│   ├── interfaces/
+│   ├── layout/
+│   ├── pages/
+│   ├── services/
+│   └── auth.routes.ts
+│
+├── shared/                 # Business-neutral, demonstrated reuse only
+│   ├── components/
+│   │   ├── pagination/
+│   │   └── form-error-label/
+│   └── interceptor/
+│
+└── utils/
+    └── form-utils.ts
+
+Rules visible in this tree:
+- No global `components/`, `services/`, or `models/` folders.
+- Every component, page, and layout has its own kebab-case folder.
+- `products/` is owned by a capability, not by an experience.
+- `shared/` holds only UI with no business knowledge.
