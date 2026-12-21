@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" role="img" aria-labelledby="t d">
+<title id="t">Skills for Angular and Spring Boot</title>
+<desc id="d">Five Angular skills and seven Spring skills branching from one root.</desc>
+<rect width="1280" height="400" rx="16" fill="#14181f"/>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">
+<text x="64" y="196" font-size="84" font-weight="700" fill="#f4f1ea">skills</text>
+<text x="68" y="240" font-size="21" fill="#a9b0bc">Angular + Spring Boot</text>
+<text x="68" y="270" font-size="21" fill="#a9b0bc">for coding agents</text>
+<text x="560" y="92" font-size="22" font-weight="700" fill="#ff5c7a">angular</text>
+<path d="M566 104V286" stroke="#ff5c7a" stroke-width="2" fill="none"/>
+<path d="M566 126H594" stroke="#ff5c7a" stroke-width="2"/><circle cx="598" cy="126" r="5" fill="#ff5c7a"/>
+<text x="616" y="133" font-size="20" fill="#f4f1ea">architecture</text>
+<path d="M566 166H594" stroke="#ff5c7a" stroke-width="2"/><circle cx="598" cy="166" r="5" fill="#ff5c7a"/>
+<text x="616" y="173" font-size="20" fill="#f4f1ea">data-access</text>
+<path d="M566 206H594" stroke="#ff5c7a" stroke-width="2"/><circle cx="598" cy="206" r="5" fill="#ff5c7a"/>
+<text x="616" y="213" font-size="20" fill="#f4f1ea">forms</text>
+<path d="M566 246H594" stroke="#ff5c7a" stroke-width="2"/><circle cx="598" cy="246" r="5" fill="#ff5c7a"/>
+<text x="616" y="253" font-size="20" fill="#f4f1ea">ui</text>
+<path d="M566 286H594" stroke="#ff5c7a" stroke-width="2"/><circle cx="598" cy="286" r="5" fill="#ff5c7a"/>
+<text x="616" y="293" font-size="20" fill="#f4f1ea">auth</text>
+<text x="900" y="52" font-size="22" font-weight="700" fill="#7fce4b">spring</text>
+<path d="M906 64V326" stroke="#7fce4b" stroke-width="2" fill="none"/>
+<path d="M906 86H934" stroke="#7fce4b" stroke-width="2"/><circle cx="938" cy="86" r="5" fill="#7fce4b"/>
+<text x="956" y="93" font-size="20" fill="#f4f1ea">architecture</text>
+<path d="M906 126H934" stroke="#7fce4b" stroke-width="2"/><circle cx="938" cy="126" r="5" fill="#7fce4b"/>
+<text x="956" y="133" font-size="20" fill="#f4f1ea">domain-application</text>
+<path d="M906 166H934" stroke="#7fce4b" stroke-width="2"/><circle cx="938" cy="166" r="5" fill="#7fce4b"/>
+<text x="956" y="173" font-size="20" fill="#f4f1ea">rest-api</text>
+<path d="M906 206H934" stroke="#7fce4b" stroke-width="2"/><circle cx="938" cy="206" r="5" fill="#7fce4b"/>
+<text x="956" y="213" font-size="20" fill="#f4f1ea">errors</text>
+<path d="M906 246H934" stroke="#7fce4b" stroke-width="2"/><circle cx="938" cy="246" r="5" fill="#7fce4b"/>
+<text x="956" y="253" font-size="20" fill="#f4f1ea">persistence</text>
+<path d="M906 286H934" stroke="#7fce4b" stroke-width="2"/><circle cx="938" cy="286" r="5" fill="#7fce4b"/>
+<text x="956" y="293" font-size="20" fill="#f4f1ea">configuration</text>
+<path d="M906 326H934" stroke="#7fce4b" stroke-width="2"/><circle cx="938" cy="326" r="5" fill="#7fce4b"/>
+<text x="956" y="333" font-size="20" fill="#f4f1ea">security-bff</text>
+</g>
+</svg>
