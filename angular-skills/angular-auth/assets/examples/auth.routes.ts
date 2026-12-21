@@ -1,5 +1,5 @@
 // Example: feature route table. Layout shell at '', pages as children, wildcard last.
-// See angular-architecture/references/routing-and-layouts.md.
+// See ../../../angular-architecture/references/routing-and-layouts.md.
 
 import { Routes } from '@angular/router';
 

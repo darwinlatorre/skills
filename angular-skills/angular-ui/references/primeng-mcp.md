@@ -1,5 +1,7 @@
 # PrimeNG 21 MCP Integration
 
+Optional guide: load it only when the target project uses PrimeNG or the user requests it. For other libraries, follow [Component libraries](component-libraries.md).
+
 Target Angular projects using PrimeNG 21, Tailwind CSS v4, and native CSS. Check the project's Angular version and dependency compatibility; do not change its major versions to satisfy a documentation tool.
 
 ## Mandatory preflight

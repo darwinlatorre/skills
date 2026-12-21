@@ -12,7 +12,7 @@
 
 - Give each component, page, and layout its own folder. Never scatter component files directly inside `components/` or `pages/`.
 - Keep `.ts`, external `.html`, applicable styles, and `.spec.ts` together. Use `templateUrl`, not inline `template`.
-- Preserve the existing stylesheet format unless a migration is requested. Do not generate empty style files. For the PrimeNG 21 stack, follow [UI styling](../../angular-ui/references/primeng-mcp.md#style-by-responsibility).
+- Use `.css` in new projects; never introduce SCSS or Sass. In an existing project, preserve its stylesheet format unless a migration is requested. Do not generate empty style files. Follow [UI styling](../../angular-ui/references/component-libraries.md#style-by-responsibility).
 - Keep a page-private component beneath its owning page. Move it to the feature's `components/` only when other pages in that feature need it.
 - Keep independently reusable components as siblings, not nested inside an unrelated component.
 - Use descriptive, consistent kebab-case file and folder names. Preserve the project's Angular filename convention; do not mandate legacy `.component.ts` suffixes.

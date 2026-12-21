@@ -25,7 +25,7 @@ Rows marked **added** are deliberate extensions of this skill, not patterns obse
 | HTTP service without a manual cache and upload pipeline (adapted) | [services](../../angular-data-access/references/services-and-http.md) | [`products.service.ts`](../../angular-data-access/assets/examples/products.service.ts) |
 | Functional interceptor and `canMatch` guard | [Angular Auth](../../angular-auth/references/session-and-permissions.md) | [Auth examples](../../angular-auth/assets/examples/README.md) |
 | Presentational and container components, Swiper, and Atomic Design | [components](../../angular-ui/references/components-and-templates.md) | [UI examples](../../angular-ui/assets/examples/README.md), [container page](../../angular-data-access/assets/examples/home-page.ts) |
-| PrimeNG 21 MCP and Tailwind CSS v4 (added) | [PrimeNG](../../angular-ui/references/primeng-mcp.md) | [Preflight example](../../angular-ui/assets/examples/primeng-mcp-preflight.md) |
+| Component library choice and Tailwind CSS v4 (added; PrimeNG 21 MCP optional) | [Component libraries](../../angular-ui/references/component-libraries.md), [PrimeNG](../../angular-ui/references/primeng-mcp.md) | [Preflight example](../../angular-ui/assets/examples/primeng-mcp-preflight.md) |
 | Interfaces and enums | [conventions](conventions-and-imports.md) | [`product.interface.ts`](../../angular-data-access/assets/examples/product.interface.ts) |
 | Import grouping and `type` imports | [conventions](conventions-and-imports.md) | [`imports.ts`](../assets/examples/imports.ts) |
 | Reactive form, validators, and error renderer | [forms](../../angular-forms/references/forms-and-validation.md) | [Forms examples](../../angular-forms/assets/examples/README.md) |

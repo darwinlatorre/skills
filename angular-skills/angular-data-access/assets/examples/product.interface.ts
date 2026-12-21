@@ -1,5 +1,5 @@
 // Example: entity, response wrapper, and enums in one cohesive file.
-// See angular-architecture/references/conventions-and-imports.md.
+// See ../../../angular-architecture/references/conventions-and-imports.md.
 
 import { User } from '../../auth/interfaces/user.interface';
 
