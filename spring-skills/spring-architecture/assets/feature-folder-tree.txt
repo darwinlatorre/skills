@@ -1,0 +1,70 @@
+src/main/java/com/example/app/
+  Application.java
+  products/                                   # business capability (screams the domain)
+    domain/
+      model/Product.java                      # aggregate with invariants
+      exception/InvalidProductException.java  # invariant violation
+    application/
+      port/
+        in/CreateProductUseCase.java          # one interface per operation
+        in/GetProductUseCase.java
+        out/ProductRepositoryPort.java        # what the application needs from the outside
+      command/
+        create/CreateProductHandler.java      # implements CreateProductUseCase
+        create/CreateProductCommand.java      # application input record
+        update/UpdateProductHandler.java
+        update/UpdateProductCommand.java
+        delete/DeleteProductHandler.java
+        logging/ProductWriteLog.java          # after-commit write events
+      query/
+        get/GetProductHandler.java
+        list/ListProductsHandler.java
+        list/ListProductsQuery.java           # application input record
+        result/ProductResult.java             # application output record
+      exception/
+        ProductNotFoundException.java
+        DuplicateProductSkuException.java
+    infrastructure/
+      adapter/
+        in/rest/
+          ProductController.java
+          ProductOpenApiResponses.java        # composed OpenAPI responses (standard)
+          dto/req/CreateProductReq.java
+          dto/req/UpdateProductReq.java
+          dto/req/ListProductsReq.java
+          dto/res/CreateProductRes.java
+          dto/res/GetProductRes.java
+          exception/ProductExceptionHandler.java
+        out/persistence/
+          ProductJpaEntity.java
+          ProductPersistenceAdapter.java      # implements ProductRepositoryPort
+          ProductPersistenceMapper.java
+          repository/ProductJpaRepository.java
+          repository/ProductSpecifications.java
+  identity/                                   # current user, behind a port
+    application/port/in/GetUserUseCase.java
+    application/port/out/UserPort.java
+    application/query/get/GetUserHandler.java
+    application/query/result/User.java
+    infrastructure/adapter/in/rest/UserController.java
+    infrastructure/adapter/in/rest/dto/res/UserRes.java
+    infrastructure/adapter/out/security/OidcUserAdapter.java
+  shared/                                     # business-neutral only
+    application/
+      query/result/PageResult.java            # page of results + hasNext
+    infrastructure/
+      adapter/in/web/dto/res/PageRes.java     # HTTP page envelope
+      adapter/in/web/exception/GlobalExceptionHandler.java
+      adapter/in/web/exception/dto/ValidationErrorRes.java
+      adapter/in/web/exception/mapper/ValidationErrorMapper.java
+      config/SecurityConfiguration.java
+      config/SpaOidcLogoutSuccessHandler.java
+      config/OpenApiConfiguration.java
+
+src/main/resources/
+  application.yml
+  application-dev.yml
+  application-prod.yml
+  logback-spring.xml
+  db/migration/V1__create_products.sql
+  db/migration/V2__add_product_created_at.sql
