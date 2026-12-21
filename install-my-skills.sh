@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install only the 17 personal skills recorded on this machine, excluding Gentle.
+# Install only the 9 personal skills recorded on this machine, excluding Gentle.
 # Usage: bash install-my-skills.sh
 # Requires Node.js/npm (npx), Git, and internet access. No sudo needed.
 # Fetches current upstream versions, not the original installed revisions.
@@ -16,22 +16,14 @@ while read -r repository skill; do
   npx --yes skills add "$repository" --skill "$skill" --global --yes </dev/null
 done <<'SKILLS'
 vercel-labs/agent-browser agent-browser
-affaan-m/ECC api-design
 auth0/agent-skills auth0
 Leonxlnx/taste-skill design-taste-frontend
 affaan-m/ECC docker-patterns
 vercel-labs/skills find-skills
 anthropics/skills frontend-design
-affaan-m/ecc hexagonal-architecture
-affaan-m/ECC java-coding-standards
-affaan-m/ECC jpa-patterns
 microsoft/playwright-cli playwright-cli
-affaan-m/ECC springboot-patterns
-affaan-m/ECC springboot-security
-affaan-m/ECC springboot-tdd
-affaan-m/ECC springboot-verification
 nextlevelbuilder/ui-ux-pro-max-skill ui-ux-pro-max
 vercel-labs/agent-skills web-design-guidelines
 SKILLS
 
-printf '\nAll 17 personal skills installed successfully.\n'
+printf '\nAll 9 personal skills installed successfully.\n'
