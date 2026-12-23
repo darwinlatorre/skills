@@ -9,10 +9,10 @@ import { Component, inject, input } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { injectMutation } from '@tanstack/angular-query';
 
-import { ProductsMutations } from '../../../../products/queries/products.mutations';
+import { ProductsMutations } from '../../../../products/data-access/products.mutations';
 
 @Component({
-  selector: 'product-title',
+  selector: 'app-product-title',
   imports: [ReactiveFormsModule],
   templateUrl: './product-title.html',
 })

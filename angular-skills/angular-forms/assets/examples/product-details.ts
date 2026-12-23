@@ -7,14 +7,16 @@ import { Router } from '@angular/router';
 import { injectMutation } from '@tanstack/angular-query';
 
 import { ProductCarousel } from '../../../../products/components/product-carousel/product-carousel';
+import { ProductsMutations } from '../../../../products/data-access/products.mutations';
 import type { CreateProductDto } from '../../../../products/dto/create-product.dto';
-import { Gender, type Product, Size } from '../../../../products/interfaces/product.interface';
-import { ProductsMutations } from '../../../../products/queries/products.mutations';
+import type { Gender } from '../../../../products/models/gender.type';
+import type { Product } from '../../../../products/models/product.interface';
+import { type Size, SIZES } from '../../../../products/models/size.type';
 import { FormErrorLabel } from '../../../../shared/components/form-error-label/form-error-label';
-import { FormUtils } from '../../../../utils/form-utils';
+import { FormUtils } from '../../../../shared/utils/form-utils';
 
 @Component({
-  selector: 'product-details',
+  selector: 'app-product-details',
   imports: [ProductCarousel, ReactiveFormsModule, FormErrorLabel],
   templateUrl: './product-details.html',
 })
@@ -33,7 +35,7 @@ export class ProductDetails implements OnInit, OnDestroy {
 
   imagesToCarousel = computed(() => [...this.savedImages(), ...this.tempImages()]);
 
-  readonly sizes = Object.values(Size);
+  readonly sizes = SIZES;
 
   productForm = this.formBuilder.nonNullable.group({
     title: ['', Validators.required],
@@ -43,7 +45,7 @@ export class ProductDetails implements OnInit, OnDestroy {
     stock: [0, [Validators.required, Validators.min(0)]],
     sizes: this.formBuilder.nonNullable.control<Size[]>([]),
     tags: [''],
-    gender: [Gender.Men, [Validators.required, Validators.pattern(/^(men|women|kid|unisex)$/)]],
+    gender: ['men' as Gender, [Validators.required, Validators.pattern(/^(men|women|kid|unisex)$/)]],
   });
 
   ngOnInit(): void {

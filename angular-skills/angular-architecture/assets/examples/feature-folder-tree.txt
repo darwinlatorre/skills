@@ -14,16 +14,17 @@ src/app/
 │   ├── dto/
 │   │   ├── create-product.dto.ts
 │   │   └── update-product.dto.ts
-│   ├── interfaces/
-│   │   └── product.interface.ts
-│   ├── pipes/
-│   │   └── product-image-pipe.ts
-│   ├── queries/
-│   │   ├── products.keys.ts
+│   ├── data-access/
+│   │   ├── products-api.service.ts
+│   │   ├── products-query-keys.ts
 │   │   ├── products.queries.ts
 │   │   └── products.mutations.ts
-│   └── services/
-│       └── products.service.ts
+│   ├── models/
+│   │   ├── product.interface.ts
+│   │   ├── gender.type.ts
+│   │   └── size.type.ts
+│   └── pipes/
+│       └── product-image-pipe.ts
 │
 ├── store-front/            # Distinct application experience
 │   ├── components/
@@ -48,23 +49,27 @@ src/app/
 ├── auth/                   # Cross-cutting capability
 │   ├── guards/
 │   ├── interceptors/
-│   ├── interfaces/
+│   ├── models/
 │   ├── layout/
 │   ├── pages/
 │   ├── services/
 │   └── auth.routes.ts
 │
-├── shared/                 # Business-neutral, demonstrated reuse only
-│   ├── components/
-│   │   ├── pagination/
-│   │   └── form-error-label/
-│   └── interceptor/
+├── workspace/              # Layout and navigation that contain every feature
+│   ├── app-layout/
+│   └── main-nav/
 │
-└── utils/
-    └── form-utils.ts
+└── shared/                 # Business-neutral, demonstrated reuse only
+    ├── components/
+    │   ├── pagination/
+    │   └── form-error-label/
+    ├── interceptors/
+    └── utils/              # Independent functions with several consumers
+        └── form-utils.ts
 
 Rules visible in this tree:
 - No global `components/`, `services/`, or `models/` folders.
 - Every component, page, and layout has its own kebab-case folder.
 - `products/` is owned by a capability, not by an experience.
-- `shared/` holds only UI with no business knowledge.
+- `shared/` holds only code with no business knowledge.
+- Dependencies go one way: app and workspace -> features -> shared.

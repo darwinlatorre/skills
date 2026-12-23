@@ -4,7 +4,7 @@ description: "Trigger: Angular HttpClient, write DTOs, uploads, TanStack Query, 
 license: Apache-2.0
 metadata:
   author: "darwinlatorre_"
-  version: "1.1.0"
+  version: "1.3.0"
 ---
 
 # Angular Data Access
@@ -17,9 +17,10 @@ Use for Angular HTTP services and server state, including pagination, query keys
 
 - Use typed `HttpClient` services for transport and request transformations. Use explicit write DTOs matching the API; reuse response models when their shape already matches.
 - Preserve PATCH semantics: omission is not an empty value. Verify the contract before changing upload or replacement behavior.
-- Keep keys, queries, and mutations in the owning feature's `queries/`, never `shared/`.
+- Keep the HTTP service, keys, queries, and mutations together in the owning feature's `data-access/`, never `shared/`. Do not split it into subfolders until the number of files requires it.
 - Use TanStack Query as the server-state owner. Remove legacy resources and manual service caches from migrated flows; do not mirror query results in local Signals.
 - Normalize request parameters once; include every response-changing input in the key. Invalidate affected queries only after a successful write.
+- Set `networkMode: 'always'`. The default pauses offline requests and sends them on reconnection, even abandoned saves.
 - Do not use `withFetch()`; Angular 22+ defaults to Fetch. Use `withInterceptors()` only when functional interceptors are needed.
 
 ## Decision Gates

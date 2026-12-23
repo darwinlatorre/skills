@@ -4,7 +4,7 @@
 
 ```ts
 @Component({
-  selector: 'product-card',
+  selector: 'app-product-card',
   imports: [RouterLink, SlicePipe, ProductImagePipe],
   templateUrl: './product-card.html',
 })
@@ -27,10 +27,10 @@ export class ProductCard {
 | Page | `app-<name>-page` | `app-home-page`, `app-login-page` |
 | Layout | `app-<name>-layout` | `app-store-front-layout` |
 | Shared component | `app-<name>` | `app-pagination` |
-| Feature component | `<name>` | `product-card`, `product-table`, `front-navbar` |
-| Form helper | `<name>` | `form-error-label` |
+| Feature component | `app-<name>` | `app-product-card`, `app-product-table` |
+| Attribute directive | `[app<Name>]` | `[appCopInput]` |
 
-The `app-` prefix marks composition points owned by the shell. Feature components use the bare business name so templates read like the domain.
+Every selector carries the prefix declared in `angular.json`, so it never collides with a native element or a library. Enforce it with the angular-eslint rules `component-selector` and `directive-selector`.
 
 ## Folder per component
 
@@ -86,7 +86,7 @@ Use the built-in control flow only. Do not import `CommonModule`, `*ngIf`, or `*
 
 ```html
 @for (product of productsResourse$.value()?.products; track $index) {
-  <product-card [product]="product" />
+  <app-product-card [product]="product" />
 } @empty {
   <p>No hay productos disponibles</p>
 }
@@ -137,7 +137,7 @@ import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 
 @Component({
-  selector: 'product-slider',
+  selector: 'app-product-slider',
   imports: [],
   templateUrl: './product-slider.html',
 })

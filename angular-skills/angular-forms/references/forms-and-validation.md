@@ -7,6 +7,7 @@ Use the [single-field example](../assets/examples/minimal-submit.md) for the def
 - For Reactive Forms, import `ReactiveFormsModule` locally and initialize a typed form with `FormBuilder` at the field declaration.
 - Mark controls touched before checking validity. Block submissions while the form is invalid, validation is pending, or a save is in flight.
 - Map form values to the operation's write DTO once; do not spread response models into requests. Read pending, error, and success from the mutation instead of duplicating its state. If the create flow navigates, use the identifier returned by the server.
+- `mutateAsync` settles even after the component is destroyed. In `canDeactivate`, ask before leaving during a save, say that the data may already be saved, and [abort the request](../../angular-data-access/references/server-state-with-tanstack-query.md#writes-and-invalidation). Skip the navigation and the success message once the user left.
 - Use [Data Access](../../angular-data-access/references/server-state-with-tanstack-query.md) for business writes and invalidation. For authentication actions, follow [Auth](../../angular-auth/SKILL.md).
 
 ## Validation and error display

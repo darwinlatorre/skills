@@ -11,8 +11,16 @@
 
 - Create a layout for a persistent shell shared by child routes, such as navigation, header, or sidebar, or for meaningful nested navigation.
 - Render routed children through a router outlet.
-- Give the layout its own folder under the owning feature's `layouts/`.
+- Give the layout its own folder: under `workspace/` when it contains the whole application, or under the owning experience's `layouts/`.
 - Do not create a layout solely to wrap a single page with no persistent responsibility.
+
+## Move the focus on navigation
+
+The router leaves the focus on `body` when the page that had it is destroyed. In the layout, after a `NavigationEnd` that changes the path:
+
+- Focus the new `h1` (`tabindex="-1"`), or `<main>` without one, with `preventScroll: true`.
+- Skip the first load and changes of query parameters only, so a search field keeps the focus.
+- Wait for open dialogs to close (`Dialog.afterAllClosed`), because they return the focus to their trigger.
 
 ## Make matching and denial deliberate
 

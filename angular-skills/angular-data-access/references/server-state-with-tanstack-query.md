@@ -10,9 +10,14 @@ Use the stable package and check its peer requirements against the target Angula
 
 ```ts
 provideTanStackQuery(() => new QueryClient({
-  defaultOptions: { queries: { staleTime: 60_000, retry: 1 } },
+  defaultOptions: {
+    mutations: { networkMode: 'always' },
+    queries: { networkMode: 'always', refetchOnReconnect: true, staleTime: 60_000, retry: 1 },
+  },
 }))
 ```
+
+`networkMode: 'always'` makes an offline request fail at once, so the user sees the error. It also turns off the refetch on reconnection, so enable that explicitly.
 
 `staleTime` describes freshness, not eviction. Inactive entries are eligible for collection after `gcTime`. The `retry: 1` sample allows one retry after a failed read; tune retries for the API and do not blindly retry validation, authorization, or non-idempotent writes.
 
@@ -23,16 +28,16 @@ Use `provideHttpClient()` or `provideHttpClient(withInterceptors([...]))` if fun
 | Location | Responsibility |
 | --- | --- |
 | `products/dto/` | Write DTOs for POST and PATCH |
-| `products/interfaces/product.interface.ts` | Response models and `ProductListOptions` |
-| `products/services/products.service.ts` | `HttpClient` calls, request mapping, and uploads; no cache |
-| `products/queries/products.keys.ts` | Cache key factory |
-| `products/queries/products.queries.ts` | Reusable `queryOptions` for reads |
-| `products/queries/products.mutations.ts` | `mutationOptions` for writes and invalidation |
+| `products/models/` | `Product`, its closed value sets, and `ProductListOptions` |
+| `products/data-access/products-api.service.ts` | `HttpClient` calls, request mapping, and uploads; no cache |
+| `products/data-access/products-query-keys.ts` | Cache key factory |
+| `products/data-access/products.queries.ts` | Reusable `queryOptions` for reads |
+| `products/data-access/products.mutations.ts` | `mutationOptions` for writes and invalidation |
 | `store-front/pages/home-page/` | Pagination input, `injectQuery`, and rendering |
 
 The page or form calls the feature's query or mutation options, which delegate to the HTTP service and then to Spring Boot. Keep URLs, methods, paging conventions, and DTOs aligned with the actual API. The examples use `limit`/`offset` and `PATCH`; adapt them rather than assuming Spring Boot implements that contract.
 
-See [transport](../assets/examples/products.service.ts), [keys](../assets/examples/products.keys.ts), and [read options](../assets/examples/products.queries.ts).
+See [transport](../assets/examples/products-api.service.ts), [keys](../assets/examples/products-query-keys.ts), and [read options](../assets/examples/products.queries.ts).
 
 ## Reads, pagination, and local state
 
@@ -46,8 +51,9 @@ See [transport](../assets/examples/products.service.ts), [keys](../assets/exampl
 
 - Call `injectMutation` from an injection context; submit from the user action. See [Forms](../../angular-forms/SKILL.md) for input and feedback.
 - Type mutation variables with the write DTO for each operation and preserve the service's response type. Reuse the HTTP normalization helper for query keys.
-- Invalidate on success, not before the request. A prefix such as `productKeys.all` covers paginated lists and both detail lookup modes. Narrow it when the affected keys are known.
+- Invalidate on success, not before the request. A prefix such as `productsQueryKeys.all` covers paginated lists and both detail lookup modes. Narrow it when the affected keys are known.
 - Invalidation marks matches stale and normally refetches active queries. Return the invalidation promise to keep the mutation pending through those refetches. Navigate away from a deleted entity's detail view rather than treating its subsequent 404 as a failed delete.
+- For a cancellable save, pass an `AbortSignal` as a mutation variable, call `throwIfAborted()` before sending, and unsubscribe on `abort`. Invalidate the lists after a cancellation too: the server may have saved already.
 - See [Auth](../../angular-auth/references/session-and-permissions.md#session-lifecycle) for explicit session checks and the browser-only startup example.
 
 See [create, update, and delete mutations](../assets/examples/products.mutations.ts) and the [save form](../../angular-forms/assets/examples/product-details.ts).

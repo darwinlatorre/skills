@@ -4,10 +4,10 @@
 import { Component, input } from '@angular/core';
 import { AbstractControl, ValidationErrors } from '@angular/forms';
 
-import { FormUtils } from '../../../utils/form-utils';
+import { FormUtils } from '../../utils/form-utils';
 
 @Component({
-  selector: 'form-error-label',
+  selector: 'app-form-error-label',
   imports: [],
   templateUrl: './form-error-label.html',
 })

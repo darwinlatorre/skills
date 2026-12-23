@@ -8,7 +8,9 @@ import { forkJoin, map, type Observable, of, switchMap, throwError } from 'rxjs'
 import { environment } from '../../../environments/environment';
 import type { CreateProductDto } from '../dto/create-product.dto';
 import type { UpdateProductDto } from '../dto/update-product.dto';
-import type { Product, ProductListOptions, ProductsResponse } from '../interfaces/product.interface';
+import type { ProductListOptions } from '../models/product-list-options.interface';
+import type { Product } from '../models/product.interface';
+import type { ProductsResponse } from '../models/products-response.interface';
 
 export function normalizeProductListOptions(
   { limit = 9, offset = 0, gender = '' }: ProductListOptions = {},
@@ -17,7 +19,7 @@ export function normalizeProductListOptions(
 }
 
 @Injectable({ providedIn: 'root' })
-export class ProductsService {
+export class ProductsApiService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.baseUrl}/products`;
   private readonly uploadUrl = `${environment.baseUrl}/files/product`;

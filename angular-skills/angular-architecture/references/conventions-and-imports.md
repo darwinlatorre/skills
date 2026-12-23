@@ -7,67 +7,45 @@
 | Component, page, layout | `<name>.ts` | `<Name>` |
 | Template | `<name>.html` | — |
 | Service | `<name>.service.ts` | `<Name>Service` |
-| Interface | `<name>.interface.ts` | `<Name>` |
+| HTTP service | `data-access/<feature>-api.service.ts` | `<Feature>ApiService` |
+| Queries, mutations | `data-access/<feature>.queries.ts`, `.mutations.ts` | `<Feature>Queries`, `<Feature>Mutations` |
+| Query keys | `data-access/<feature>-query-keys.ts` | `<feature>QueryKeys` |
+| Object shape | `models/<name>.interface.ts` | `<Name>` |
+| Closed value set, alias | `models/<name>.type.ts` | `<Name>` |
+| Labels and options of a value set | `models/<name>.options.ts` | `<NAME>_OPTIONS` |
 | Write DTO | `<operation>-<entity>.dto.ts` | `<Operation><Entity>Dto` |
-| Enum | inside `<name>.interface.ts` | `<Name>` |
 | Pipe | `<name>-pipe.ts` | `<Name>Pipe` |
 | Guard | `<name>-guard.ts` | `<name>Guard` |
 | Interceptor | `<name>.interceptor.ts` | `<name>Interceptor` |
 | Routes | `<name>.routes.ts` | `<name>Routes` + default |
-| Utility | `<name>-utils.ts` | `<Name>Utils` |
+| Form validators, mapping | `<form>.validators.ts`, `<form>.mapper.ts`, beside the form | functions |
+| Shared utility | `shared/utils/<topic>-utils.ts` | functions |
 | Test | `<name>.spec.ts` | — |
 
 - Never use legacy `.component.ts` suffixes. The folder already says `component`.
 - Kebab-case every file and folder. No spaces, no PascalCase paths.
 - Export one primary symbol per file. Route files also export default.
 
-## Interfaces
+## Models
 
 ```ts
-import { User } from '../../auth/interfaces/user.interface';
+// models/gender.type.ts
+export type Gender = 'kid' | 'men' | 'unisex' | 'women';
 
-export interface ProductsResponse {
-  count: number;
-  pages: number;
-  products: Product[];
-}
+// models/product.interface.ts
+import type { Gender } from './gender.type';
 
 export interface Product {
   id: string;
   title: string;
-  price: number;
-  description: string;
-  slug: string;
-  stock: number;
-  sizes: Size[];
   gender: Gender;
-  tags: string[];
-  images: string[];
-  user: User;
-}
-
-export enum Gender {
-  Kid = 'kid',
-  Men = 'men',
-  Unisex = 'unisex',
-  Women = 'women',
-}
-
-export enum Size {
-  L = 'L',
-  M = 'M',
-  S = 'S',
-  Xl = 'XL',
-  Xs = 'XS',
-  Xxl = 'XXL',
 }
 ```
 
-- One entity per interface, in `<entity>.interface.ts`.
+- One interface or type per file in the feature's `models/`, including response wrappers.
 - No `I` prefix (`IProduct`) and no class for a data shape. Interfaces are erased; classes imply behavior.
-- Group a response wrapper with its entity and enums in the same file when they describe one aggregate.
-- Enums for closed domain sets with explicit string values. Members are PascalCase; values match the API contract exactly.
-- Import an entity from the feature that owns it. `products` may import `User` from `auth/interfaces`; do not duplicate the shape.
+- Use string unions for closed domain sets; the values match the API contract exactly. When the code also lists the values, derive the type from them: `export const SIZES = [...] as const; export type Size = (typeof SIZES)[number]`.
+- Import an entity from the feature that owns it. `products` may import `User` from `auth/models`; do not duplicate the shape.
 - Declare a private union type in the consumer file when it is not shared:
 
 ```ts
@@ -87,8 +65,8 @@ import { ActivatedRoute, Router, type CanMatchFn } from '@angular/router';
 import { firstValueFrom, forkJoin, map, switchMap, tap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { Product } from '../interfaces/product.interface';
-import { ProductsService } from '../services/products.service';
+import { ProductsApiService } from '../data-access/products-api.service';
+import { Product } from '../models/product.interface';
 ```
 
 Rules:

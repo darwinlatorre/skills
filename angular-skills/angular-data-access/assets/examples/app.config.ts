@@ -15,7 +15,10 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes, withHashLocation()),
     provideHttpClient(),
     provideTanStackQuery(() => new QueryClient({
-      defaultOptions: { queries: { staleTime: 60_000, retry: 1 } },
+      defaultOptions: {
+        mutations: { networkMode: 'always' },
+        queries: { networkMode: 'always', refetchOnReconnect: true, staleTime: 60_000, retry: 1 },
+      },
     })),
     {
       provide: RESET_SESSION_CACHE,

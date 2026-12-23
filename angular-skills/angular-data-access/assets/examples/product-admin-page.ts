@@ -7,8 +7,8 @@ import { ActivatedRoute } from '@angular/router';
 import { injectQuery } from '@tanstack/angular-query';
 import { map } from 'rxjs';
 
-import { Gender } from '../../../products/interfaces/product.interface';
-import { ProductsQueries } from '../../../products/queries/products.queries';
+import { ProductsQueries } from '../../../products/data-access/products.queries';
+import type { Product } from '../../../products/models/product.interface';
 import { ProductDetails } from './product-details/product-details';
 
 @Component({
@@ -28,8 +28,8 @@ export class ProductAdminPage {
     this.queries.detail('id', this.isNew() ? null : this.productId()),
   );
 
-  readonly draft = {
+  readonly draft: Omit<Product, 'user'> = {
     id: 'new', title: '', description: '', slug: '', price: 0, stock: 0,
-    sizes: [], images: [], tags: [], gender: Gender.Men,
+    sizes: [], images: [], tags: [], gender: 'men',
   };
 }

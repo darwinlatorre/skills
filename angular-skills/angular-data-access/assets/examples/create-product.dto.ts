@@ -1,4 +1,4 @@
-import type { Product } from '../interfaces/product.interface';
+import type { Product } from '../models/product.interface';
 
 // Example write allowlist. Confirm required fields against the actual POST contract.
 export type CreateProductDto = Pick<

@@ -20,7 +20,7 @@ import 'swiper/css/pagination';
 import { ProductImagePipe } from '../../pipes/product-image-pipe';
 
 @Component({
-  selector: 'product-carousel',
+  selector: 'app-product-carousel',
   imports: [ProductImagePipe],
   templateUrl: './product-carousel.html',
   styles: `

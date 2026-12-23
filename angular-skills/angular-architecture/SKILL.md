@@ -4,7 +4,7 @@ description: "Trigger: Angular feature structure, routing, layouts, environments
 license: Apache-2.0
 metadata:
   author: "darwinlatorre_"
-  version: "1.0.2"
+  version: "1.2.0"
 ---
 
 # Angular Architecture
@@ -15,7 +15,8 @@ Use for feature boundaries, routing, layouts, build environments, and Angular Si
 
 ## Hard Rules
 
-- Organize by business capability or distinct experience. Reserve `shared/` for business-neutral reuse; create technical folders only when needed.
+- Organize by business capability or distinct experience. Reserve `shared/` for business-neutral reuse; create technical folders only when needed, and never a generic `utils/` in a feature.
+- Import in one direction: app and `workspace/` → features → `core/` and `shared/`.
 - Co-locate each component, page, or layout with its HTML, styles, and tests in its own kebab-case folder.
 - Keep writable local Signals private and derive state with `computed`.
 - Import only the canonical `environment`. Never treat browser configuration as secret.
@@ -26,7 +27,7 @@ Use for feature boundaries, routing, layouts, build environments, and Angular Si
 | Need | Read |
 | --- | --- |
 | Feature ownership or file naming | [Boundaries](references/structure-and-boundaries.md) and [conventions](references/conventions-and-imports.md) |
-| Routes, layouts, or URL state | [Routing](references/routing-and-layouts.md) |
+| Routes, layouts, focus, or URL state | [Routing](references/routing-and-layouts.md) |
 | Local or derived state | [Signals](references/signals-and-data-flow.md) |
 | Server state or route permissions | [Data Access](../angular-data-access/SKILL.md) or [Auth](../angular-auth/SKILL.md), respectively |
 | Build-time environment selection | [Environments](references/environment-configuration.md) |

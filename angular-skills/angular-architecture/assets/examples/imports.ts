@@ -9,8 +9,8 @@ import { injectQuery } from '@tanstack/angular-query';
 import { firstValueFrom, forkJoin, map, switchMap, tap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { Product } from '../interfaces/product.interface';
-import { ProductsService } from '../services/products.service';
+import { ProductsApiService } from '../data-access/products-api.service';
+import { Product } from '../models/product.interface';
 
 const baseUrl = environment.baseUrl;
 

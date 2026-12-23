@@ -4,7 +4,7 @@ description: "Trigger: Angular forms, Reactive Forms, Signal Forms, validators, 
 license: Apache-2.0
 metadata:
   author: "darwinlatorre_"
-  version: "1.0.4"
+  version: "1.1.0"
 ---
 
 # Angular Forms
@@ -18,6 +18,7 @@ Use for Angular form state, validation, field errors, and submission. Follow the
 - Keep the form model, submit handler, and feedback in the owning component. Import `ReactiveFormsModule` locally when using Reactive Forms.
 - Keep validators pure and use shared error rendering for recurring field errors.
 - Mark controls touched and stop invalid or duplicate submissions. Normalize the typed payload once.
+- Abort a pending save when the user leaves, and do not navigate or notify afterwards.
 - Render pending and failure states; show success only after submission succeeds. Delegate execution to the owner in the table below.
 
 ## Decision Gates
@@ -32,7 +33,7 @@ Use for Angular form state, validation, field errors, and submission. Follow the
 
 1. Check the existing form strategy and data contract; do not migrate forms incidentally.
 2. Add controls and rules, then wire error display and submission.
-3. Test invalid, pending, failed, and successful submits through the component.
+3. Test invalid, pending, failed, abandoned, and successful submits through the component.
 
 ## Output Contract
 

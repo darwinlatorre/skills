@@ -5,11 +5,11 @@ import { SlicePipe } from '@angular/common';
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { Product } from '../../interfaces/product.interface';
+import { Product } from '../../models/product.interface';
 import { ProductImagePipe } from '../../pipes/product-image-pipe';
 
 @Component({
-  selector: 'product-card',
+  selector: 'app-product-card',
   imports: [RouterLink, SlicePipe, ProductImagePipe],
   templateUrl: './product-card.html',
 })

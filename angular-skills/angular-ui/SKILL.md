@@ -4,7 +4,7 @@ description: "Trigger: Angular components, UI component libraries, Tailwind CSS 
 license: Apache-2.0
 metadata:
   author: "darwinlatorre_"
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Angular UI

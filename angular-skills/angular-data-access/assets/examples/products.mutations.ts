@@ -4,8 +4,8 @@ import { firstValueFrom } from 'rxjs';
 
 import type { CreateProductDto } from '../dto/create-product.dto';
 import type { UpdateProductDto } from '../dto/update-product.dto';
-import { ProductsService } from '../services/products.service';
-import { productKeys } from './products.keys';
+import { ProductsApiService } from './products-api.service';
+import { productsQueryKeys } from './products-query-keys';
 
 type SaveProduct = { files?: readonly File[] } & (
   | { mode: 'create'; payload: CreateProductDto }
@@ -14,7 +14,7 @@ type SaveProduct = { files?: readonly File[] } & (
 
 @Injectable({ providedIn: 'root' })
 export class ProductsMutations {
-  private readonly service = inject(ProductsService);
+  private readonly service = inject(ProductsApiService);
   private readonly client = inject(QueryClient);
 
   save() {
@@ -34,6 +34,6 @@ export class ProductsMutations {
   }
 
   private invalidateProducts() {
-    return this.client.invalidateQueries({ queryKey: productKeys.all });
+    return this.client.invalidateQueries({ queryKey: productsQueryKeys.all });
   }
 }

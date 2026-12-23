@@ -12,7 +12,7 @@
 
 Put the POST and PATCH allowlists in the owning feature's `dto/`. Use distinct `CreateProductDto` and `UpdateProductDto` contracts; reuse field types or a narrowed shape when the API permits. `Partial<Product>` also admits response-only fields, so do not use it as a write contract. TypeScript does not strip extra properties at runtime: build the outgoing payload from the allowed fields.
 
-Keep `Product` and `ProductsResponse` in `interfaces/` when their shapes match the responses. Separate response DTOs from domain models only when an actual mapping or decoupling is needed. See the [example index](../assets/examples/README.md) for the sample contracts; verify the backend before reusing them.
+Keep `Product` and `ProductsResponse` in `models/` when their shapes match the responses. Separate response DTOs from domain models only when an actual mapping or decoupling is needed. See the [example index](../assets/examples/README.md) for the sample contracts; verify the backend before reusing them.
 
 ## Compose writes with uploads
 
