@@ -4,7 +4,7 @@ description: "Trigger: Spring Security, OIDC, OAuth2 login, BFF, session cookie,
 license: Apache-2.0
 metadata:
   author: "darwinlatorre_"
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Spring Security BFF
@@ -40,7 +40,7 @@ Use when changing authentication, authorization, session or CSRF behavior, logou
 | Need | Read |
 | --- | --- |
 | Filter chain, entry points, CSRF, logout, cookies, registration, session store | [BFF session flow](references/bff-session-flow.md) |
-| Current user, claims, authorization rules | [Identity port](references/identity-port.md) |
+| Current user, claims, authorization rules | [Auth port](references/auth-port.md) |
 | Secrets and provider variables | [Profiles and secrets](../spring-configuration/references/profiles-and-secrets.md) |
 
 ## Execution Steps
@@ -56,5 +56,5 @@ Report the access change, affected cookies or headers, required provider configu
 ## References
 
 - [BFF session flow](references/bff-session-flow.md)
-- [Identity port](references/identity-port.md)
+- [Auth port](references/auth-port.md)
 - [Example index](assets/examples/README.md)

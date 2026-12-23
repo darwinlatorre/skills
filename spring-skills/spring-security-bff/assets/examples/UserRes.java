@@ -1,6 +1,6 @@
-package com.example.app.identity.infrastructure.adapter.in.rest.dto.res;
+package com.example.app.auth.infrastructure.adapter.in.rest.dto.res;
 
-import com.example.app.identity.application.query.result.User;
+import com.example.app.auth.application.query.result.User;
 
 public record UserRes(
         String id,

@@ -4,7 +4,7 @@ description: "Trigger: Spring domain model, invariants, use case, command, query
 license: Apache-2.0
 metadata:
   author: "darwinlatorre_"
-  version: "1.3.0"
+  version: "1.3.1"
 ---
 
 # Spring Domain and Application

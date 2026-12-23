@@ -1,6 +1,6 @@
-package com.example.app.identity.application.port.in;
+package com.example.app.auth.application.port.in;
 
-import com.example.app.identity.application.query.result.User;
+import com.example.app.auth.application.query.result.User;
 
 public interface GetUserUseCase {
     User handle();

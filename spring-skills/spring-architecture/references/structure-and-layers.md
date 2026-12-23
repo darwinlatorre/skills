@@ -4,11 +4,11 @@
 
 | Idea | Where it shows | Rule |
 | --- | --- | --- |
-| Screaming architecture | Top-level packages | Name packages after business capabilities (`products`, `identity`), never after technical roles. `shared` holds only business-neutral code. |
+| Screaming architecture | Top-level packages | Name packages after business capabilities (`products`, `auth`), never after technical roles. `shared` holds only business-neutral code. |
 | Hexagonal (ports and adapters) | Inside each capability | `domain` and `application` form the core; `infrastructure/adapter/in` drives it, `infrastructure/adapter/out` is driven by it. |
 | Vertical slices (CQRS-lite) | Inside `application` | Each operation lives in its own folder under `command/` (writes) or `query/` (reads). Commands and queries share the same outbound port and database. |
 
-A capability creates only the layers it needs. `identity` has no `domain/` because it only reads the signed-in user.
+A capability creates only the layers it needs. `auth` has no `domain/` because it only reads the signed-in user.
 
 ## Dependency direction
 

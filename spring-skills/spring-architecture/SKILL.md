@@ -4,7 +4,7 @@ description: "Trigger: Spring Boot feature, package structure, hexagonal, scream
 license: Apache-2.0
 metadata:
   author: "darwinlatorre_"
-  version: "1.4.0"
+  version: "1.4.1"
 ---
 
 # Spring Architecture

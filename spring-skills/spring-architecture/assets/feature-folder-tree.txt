@@ -44,7 +44,7 @@ src/main/java/com/example/app/
           ProductPersistenceMapper.java
           repository/ProductJpaRepository.java
           repository/ProductSpecifications.java
-  identity/                                   # current user, behind a port
+  auth/                                       # current user, behind a port
     application/port/in/GetUserUseCase.java
     application/port/out/UserPort.java
     application/query/get/GetUserHandler.java

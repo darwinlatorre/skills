@@ -1,4 +1,4 @@
-package com.example.app.identity.application.query.result;
+package com.example.app.auth.application.query.result;
 
 /**
  * The signed-in user as the application sees it, independent of the identity

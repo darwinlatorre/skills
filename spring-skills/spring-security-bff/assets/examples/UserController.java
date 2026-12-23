@@ -1,7 +1,7 @@
-package com.example.app.identity.infrastructure.adapter.in.rest;
+package com.example.app.auth.infrastructure.adapter.in.rest;
 
-import com.example.app.identity.application.port.in.GetUserUseCase;
-import com.example.app.identity.infrastructure.adapter.in.rest.dto.res.UserRes;
+import com.example.app.auth.application.port.in.GetUserUseCase;
+import com.example.app.auth.infrastructure.adapter.in.rest.dto.res.UserRes;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.web.bind.annotation.GetMapping;

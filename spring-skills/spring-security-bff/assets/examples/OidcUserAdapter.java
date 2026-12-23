@@ -1,9 +1,9 @@
-package com.example.app.identity.infrastructure.adapter.out.security;
+package com.example.app.auth.infrastructure.adapter.out.security;
 
 import java.util.Optional;
 
-import com.example.app.identity.application.port.out.UserPort;
-import com.example.app.identity.application.query.result.User;
+import com.example.app.auth.application.port.out.UserPort;
+import com.example.app.auth.application.query.result.User;
 
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;

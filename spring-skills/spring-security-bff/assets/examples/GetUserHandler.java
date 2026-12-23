@@ -1,8 +1,8 @@
-package com.example.app.identity.application.query.get;
+package com.example.app.auth.application.query.get;
 
-import com.example.app.identity.application.port.in.GetUserUseCase;
-import com.example.app.identity.application.port.out.UserPort;
-import com.example.app.identity.application.query.result.User;
+import com.example.app.auth.application.port.in.GetUserUseCase;
+import com.example.app.auth.application.port.out.UserPort;
+import com.example.app.auth.application.query.result.User;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.stereotype.Component;

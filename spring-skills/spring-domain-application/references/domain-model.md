@@ -63,4 +63,4 @@ public final class InvalidProductException extends IllegalArgumentException {
 
 ## When a capability needs no domain
 
-Skip `domain/` when the capability only exposes data owned elsewhere (for example `identity` reading the OIDC principal). Put its output record in `application/query/result`.
+Skip `domain/` when the capability only exposes data owned elsewhere (for example `auth` reading the OIDC principal). Put its output record in `application/query/result`.

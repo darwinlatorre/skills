@@ -1,12 +1,12 @@
-# Identity Port
+# Auth Port
 
-The signed-in user is a capability (`identity`) built with the same hexagonal rules as any other.
+The signed-in user is a capability (`auth`) built with the same hexagonal rules as any other.
 
 | Piece | Location | Role |
 | --- | --- | --- |
-| `User` record | `identity/application/query/result` | Provider-independent view: `id` (subject), `username`, `email`, `name`; claims may be `null` |
-| `UserPort` | `identity/application/port/out` | `Optional<User> current()` |
-| `OidcUserAdapter` | `identity/infrastructure/adapter/out/security` | The only class that reads OIDC claims |
+| `User` record | `auth/application/query/result` | Provider-independent view: `id` (subject), `username`, `email`, `name`; claims may be `null` |
+| `UserPort` | `auth/application/port/out` | `Optional<User> current()` |
+| `OidcUserAdapter` | `auth/infrastructure/adapter/out/security` | The only class that reads OIDC claims |
 | `GetUserUseCase` / `GetUserHandler` | `port/in`, `query/get` | Returns the user or throws `IllegalStateException` (the chain guarantees a session) |
 | `UserController` + `UserRes` | `infrastructure/adapter/in/rest` | `GET /api/me`, version 1 |
 
