@@ -33,6 +33,7 @@
 - Records for every immutable data carrier. Add `static from(...)` factories on output records and `toCommand()` / `toQuery()` on input records.
 - Constructor injection only: `@RequiredArgsConstructor` with `private final` fields. Never field injection.
 - Maximize Lombok: never hand-write code Lombok can generate (see the table below).
+- Keep controllers, advice, mappers, and configuration package-private unless another package needs them. Declare exceptions and utility classes `final`.
 - Use `var` for locals whose type is obvious from the right side.
 - Prefer `Optional` returns from ports for lookups; `orElseThrow` with an application exception in handlers.
 - Use pattern matching `instanceof` (`if (x instanceof OidcUser user)`).
@@ -46,7 +47,6 @@ Generate with Lombok every piece of boilerplate it covers; hand-write only membe
 | --- | --- | --- |
 | Constructor injection | `@RequiredArgsConstructor` | Handlers, controllers, adapters, advice |
 | Getters | `@Getter` (class or field) | Domain models, JPA entities, exceptions with extra fields |
-| Setters without logic | `@Setter`, `@Setter(AccessLevel.NONE)` to exclude managed fields | JPA entities |
 | Builders | `@Builder` on the constructor that receives the allowed fields | Domain models, JPA entities |
 | Identity equality | `@EqualsAndHashCode(onlyExplicitlyIncluded = true)` + `@EqualsAndHashCode.Include` | Domain models |
 | JPA constructor | `@NoArgsConstructor(access = AccessLevel.PROTECTED)` | JPA entities |

@@ -1,5 +1,14 @@
 # Stack and Build
 
+## New service
+
+Start from the public template:
+
+```sh
+gh repo create <name> --template darwinlatorre/spring-service-template --private --clone
+cd <name> && ./rename.sh <groupId> <artifactId>
+```
+
 ## Reference stack
 
 Check the project's `pom.xml` first; adopt these choices for new projects.
