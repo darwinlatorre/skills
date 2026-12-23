@@ -44,6 +44,8 @@ logging:
   level:
     org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration: ERROR
   structured:
+    format:
+      console: ecs
     ecs:
       service:
         environment: ${APP_ENVIRONMENT:production}
@@ -61,6 +63,11 @@ management:
         enabled: true
 
 springdoc:
+  open-api:
+    info:
+      title: Product Catalog API
+      version: "1"
+      description: "Send API-Version: 1 or omit the header to use the default version."
   api-docs:
     enabled: false
   swagger-ui:

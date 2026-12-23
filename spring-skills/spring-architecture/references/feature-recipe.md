@@ -6,10 +6,10 @@ Ordered checklist for a new capability or a new operation. Create only the files
 
 1. **Domain** — `orders/domain/model/Order.java` with a validating constructor, `@Builder`, a `create(...)` factory that assigns the UUID, and intention methods. Add `domain/exception/InvalidOrderException.java`. See [spring-domain-application](../../spring-domain-application/SKILL.md).
 2. **Outbound port** — `application/port/out/OrderRepositoryPort.java` with the operations the use cases need (`insert`, `findById`, `list`, `update`, `delete`).
-3. **Per operation** — `port/in/{Verb}OrderUseCase.java`, then `command/{verb}/` or `query/{verb}/` with the handler and its `Command` or `Query` record. Reads return `query/result/OrderResult.java`.
+3. **Per operation** — `port/in/{Verb}OrderUseCase.java` extending `CommandHandler` or `QueryHandler`, then `command/{verb}/` or `query/{verb}/` with the handler and its `Command` or `Query` record. Reads return `query/result/OrderResult.java`.
 4. **Application exceptions** — `application/exception/OrderNotFoundException.java` and any conflict the client can fix.
 5. **Migration** — next `V{n}__create_orders.sql` with constraints matching the domain rules. See [spring-persistence](../../spring-persistence/SKILL.md).
-6. **Persistence adapter** — `OrderJpaEntity`, `OrderPersistenceMapper`, `repository/OrderJpaRepository`, optional `repository/OrderSpecifications`, and `OrderPersistenceAdapter` implementing the port.
+6. **Persistence adapter** — `OrderJpaEntity`, `OrderPersistenceMapper`, `repository/OrderJpaRepository`, optional `repository/OrderSpecifications`, and `OrderPersistenceAdapter` implementing the port. Group them in `entity/`, `mappers/`, and `adapters/` once the capability has more than one of a kind.
 7. **REST adapter** — `OrderController`, `dto/req/*Req`, `dto/res/*Res`, `OrderOpenApiResponses`. See [spring-rest-api](../../spring-rest-api/SKILL.md).
 8. **Errors** — `rest/exception/OrderExceptionHandler` scoped to the capability's REST package. See [spring-errors](../../spring-errors/SKILL.md).
 9. **Logs** — write events after commit (`order.created`), read events at `DEBUG`. See [spring-configuration](../../spring-configuration/SKILL.md).

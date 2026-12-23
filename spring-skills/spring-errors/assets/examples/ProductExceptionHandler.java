@@ -3,14 +3,16 @@ package com.example.app.products.infrastructure.adapter.in.rest.exception;
 import java.util.List;
 
 import com.example.app.products.application.exception.DuplicateProductSkuException;
+import com.example.app.products.application.exception.InvalidProductQueryException;
 import com.example.app.products.application.exception.ProductNotFoundException;
+import com.example.app.products.application.exception.StaleProductVersionException;
 import com.example.app.products.domain.exception.InvalidProductException;
-import com.example.app.shared.infrastructure.adapter.in.web.exception.CommonErrorCode;
+import com.example.app.products.infrastructure.adapter.in.rest.exception.enums.ProductErrorCodeEnum;
 import com.example.app.shared.infrastructure.adapter.in.web.exception.dto.ValidationErrorRes;
+import com.example.app.shared.infrastructure.adapter.in.web.exception.enums.CommonErrorCodeEnum;
 
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
-import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -21,28 +23,37 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 class ProductExceptionHandler {
     @ExceptionHandler(ProductNotFoundException.class)
     ProblemDetail handleNotFound(ProductNotFoundException exception) {
-        return problem(HttpStatus.NOT_FOUND, exception.getMessage(), ProductErrorCode.PRODUCT_NOT_FOUND);
+        return problem(HttpStatus.NOT_FOUND, exception.getMessage(), ProductErrorCodeEnum.PRODUCT_NOT_FOUND);
     }
 
     // Report the SKU conflict without exposing persistence details.
     @ExceptionHandler(DuplicateProductSkuException.class)
     ProblemDetail handleDuplicateSku(DuplicateProductSkuException exception) {
-        return problem(HttpStatus.CONFLICT, exception.getMessage(), ProductErrorCode.DUPLICATE_PRODUCT_SKU);
+        return problem(HttpStatus.CONFLICT, exception.getMessage(), ProductErrorCodeEnum.DUPLICATE_PRODUCT_SKU);
     }
 
-    @ExceptionHandler(OptimisticLockingFailureException.class)
-    ProblemDetail handleConcurrentUpdate(OptimisticLockingFailureException exception) {
+    @ExceptionHandler(StaleProductVersionException.class)
+    ProblemDetail handleConcurrentUpdate(StaleProductVersionException exception) {
         return problem(
                 HttpStatus.CONFLICT,
-                "The product was changed by another request. Retry the update.",
-                ProductErrorCode.PRODUCT_CONCURRENT_UPDATE
+                "The product was changed by another request. Read it again and retry.",
+                ProductErrorCodeEnum.PRODUCT_CONCURRENT_UPDATE
         );
     }
 
     @ExceptionHandler(InvalidProductException.class)
     ProblemDetail handleInvalidProduct(InvalidProductException exception) {
-        var problem = problem(HttpStatus.BAD_REQUEST, "Invalid request content.", CommonErrorCode.VALIDATION_ERROR);
-        problem.setProperty("errors", List.of(new ValidationErrorRes(exception.getField(), exception.getMessage())));
+        return invalid(exception.getField(), exception.getMessage());
+    }
+
+    @ExceptionHandler(InvalidProductQueryException.class)
+    ProblemDetail handleInvalidQuery(InvalidProductQueryException exception) {
+        return invalid(exception.getField(), exception.getMessage());
+    }
+
+    private static ProblemDetail invalid(String field, String message) {
+        var problem = problem(HttpStatus.BAD_REQUEST, "Invalid request content.", CommonErrorCodeEnum.VALIDATION_ERROR);
+        problem.setProperty("errors", List.of(new ValidationErrorRes(field, message)));
         return problem;
     }
 

@@ -15,9 +15,10 @@ public final class ProductSpecifications {
                 predicates.add(criteria.equal(product.get(ProductJpaEntity_.sku), filters.sku()));
             }
             if (filters.name() != null) {
+                var name = ((HibernateCriteriaBuilder) criteria).value(containsLiteral(filters.name()));
                 predicates.add(criteria.like(
                         criteria.lower(product.get(ProductJpaEntity_.name)),
-                        criteria.lower(criteria.literal(containsLiteral(filters.name()))),
+                        criteria.lower(name),
                         '!'));
             }
             if (filters.minPrice() != null) {
@@ -40,27 +41,30 @@ public final class ProductSpecifications {
 | Always add the `deleted = false` predicate first | Soft-deleted rows never leak. |
 | Add each optional filter only when non-null; combine with AND | Absent filters do not constrain. |
 | Escape `!`, `%`, `_` and pass the escape char `'!'` to `like` | User input is a literal substring, never a wildcard pattern. |
+| Text through `HibernateCriteriaBuilder.value`, never `criteria.literal` | `literal` writes the text into the SQL, where it also reaches the SQL logs; `value` sends it as a parameter. |
 | `lower(...)` on both sides | Case-insensitive search. |
 | Inclusive ranges (`>=`, `<=`) | Matches the documented API contract. |
 
 ## Pagination
 
+Use Spring Data end to end. Never create a page type or compute totals by hand.
+
 ```java
-var page = PageRequest.of(query.page(), query.size(), Sort.by(ProductJpaEntity_.SKU));
-var slice = productJpaRepository.findBy(
-        ProductSpecifications.activeMatching(query),
-        results -> results.slice(page)
-);
-return new PageResult<>(
-        slice.getContent().stream().map(mapper::toDomain).toList(),
-        query.page(),
-        query.size(),
-        slice.hasNext()
-);
+@Override
+public Page<Product> list(ListProductsQuery query) {
+    return productJpaRepository.findBy(
+            ProductSpecifications.activeMatching(query),
+            results -> results.page(withStableOrder(query.pageable()))
+    ).map(mapper::toDomain);
+}
+
+private static Pageable withStableOrder(Pageable pageable) {
+    var sort = pageable.getSort().and(Sort.by(ProductJpaEntity_.ID));
+    return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), sort);
+}
 ```
 
-- Use `findBy(spec, q -> q.slice(page))`: a `Slice` avoids the extra `COUNT` query that `Page` runs.
-- Always sort by a unique, stable column so pages do not overlap or skip rows; name it with the metamodel constant (`ProductJpaEntity_.SKU`).
-- Page numbers are zero-based; size bounds (1–100) are validated at the HTTP edge.
-- The port returns `PageResult<Domain>` (`shared/application/query/result`) with `slice.hasNext()`; never return a Spring Data `Slice` or `Page` from the adapter.
-- No totals: add a `COUNT` only if a client needs them.
+- Always append a unique column, so pages do not overlap or skip rows; name it with the metamodel constant.
+- The query record allows only known sort properties. A raw property would expose internal columns or fail with a `500`.
+- `spring.data.web.pageable.max-page-size: 100` caps the size at the HTTP edge.
+- `Page` runs an extra `COUNT`. If a client needs no totals and the table is very large, use Spring Data's own `Slice` instead.

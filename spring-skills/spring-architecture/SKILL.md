@@ -4,7 +4,7 @@ description: "Trigger: Spring Boot feature, package structure, hexagonal, scream
 license: Apache-2.0
 metadata:
   author: "darwinlatorre_"
-  version: "1.1.0"
+  version: "1.3.0"
 ---
 
 # Spring Architecture
@@ -21,8 +21,8 @@ Every spring skill has two kinds of guidance:
 ## Hard Rules
 
 - Screaming architecture: top-level packages are business capabilities (`products`, `identity`) plus `shared`. Never create root `controllers/`, `services/`, or `repositories/` packages.
-- Hexagonal inside each capability: `domain` ← `application` ← `infrastructure`. Domain imports no framework types; application imports no web or JPA types.
-- Vertical slices: each operation has one inbound port (`*UseCase`) and one handler, in its own folder under `command/` or `query/`.
+- Hexagonal inside each capability: `domain` ← `application` ← `infrastructure`. Domain imports no framework types; application imports no web or JPA types; the paging types of `org.springframework.data.domain` are the only Spring Data types it may use.
+- Vertical slices: each operation has one inbound port (`*UseCase`) and one handler, in its own folder under `command/` or `query/`. The port extends the shared `CommandHandler<C, R>` or `QueryHandler<Q, R>`.
 - Infrastructure reaches the core only through ports: controllers inject inbound ports, adapters implement outbound ports.
 - Each boundary keeps its own data shape: HTTP DTOs stay in REST adapters, JPA entities stay in persistence adapters, domain models never leave through a controller.
 - `shared` holds only business-neutral code; capabilities use each other only through inbound ports.
@@ -34,6 +34,8 @@ Every spring skill has two kinds of guidance:
 | Naming | The [naming table](references/naming-and-code-style.md): `*Req`, `*Command`, `*Query`, `*Result`, `*Res`, `*Handler`, `*Port`, `*Adapter` | The project already follows another consistent convention |
 | Spring in `application` | `@Component` handlers and `@Transactional` are allowed | — |
 | Boilerplate | Records for data carriers; [Lombok](references/naming-and-code-style.md#lombok) for any other boilerplate | A library needs a plain mutable bean |
+| Enums | `*Enum` types in an `enums` package inside the layer that owns them | — |
+| Persistence folders | `entity`, `mappers`, `adapters`, and `repository`, each once it holds more than one class | — |
 | Visibility | Package-private controllers, advice, mappers, configuration; `final` exceptions and utilities | Another package must use the class |
 | Formatting | Spotless + Eclipse formatter checked in `validate` | The project enforces another formatter |
 | Scope | Only the layers, ports, and mappers the change needs | — |

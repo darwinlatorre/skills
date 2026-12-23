@@ -52,8 +52,8 @@ ResponseEntity<Void> delete(@PathVariable("id") UUID id) {                  // 2
 | --- | --- | --- | --- |
 | Create | `POST /api/products` | `201`, `Location`, `{"id":"…"}` | `400`, `409` |
 | Get | `GET /api/products/{id}` | `200` with the resource | `400`, `404` |
-| List | `GET /api/products?page=0&size=20&…` | `200` with `{"items":[…],"page":0,"size":20,"hasNext":false}` | `400` |
-| Replace | `PUT /api/products/{id}` | `204` | `400`, `404` |
+| List | `GET /api/products?page=0&size=20&sort=price,desc&…` | `200` with `{"content":[…],"page":{"size":20,"number":0,"totalElements":2,"totalPages":1}}` | `400` |
+| Replace | `PUT /api/products/{id}`, with the `version` that was read | `204` | `400`, `404`, `409` |
 | Delete | `DELETE /api/products/{id}` | `204` (soft delete) | `404` |
 
 ## Request records (`dto/req`)
@@ -66,10 +66,12 @@ public record UpdateProductReq(
         @NotNull
         @PositiveOrZero
         @Digits(integer = 10, fraction = 2)
-        BigDecimal price
+        BigDecimal price,
+        @NotNull
+        Long version
 ) {
     public UpdateProductCommand toCommand(UUID id) {
-        return new UpdateProductCommand(id, name, price);
+        return new UpdateProductCommand(id, version, name, price);
     }
 }
 ```
@@ -84,37 +86,42 @@ public record UpdateProductReq(
 ## List parameters
 
 ```java
-PageRes<GetProductRes> list(@ParameterObject @Valid @ModelAttribute ListProductsReq request) {
-    return PageRes.from(listProducts.handle(request.toQuery()), GetProductRes::from);
+PagedModel<GetProductRes> list(
+        @ParameterObject @Valid @ModelAttribute ListProductsReq request,
+        @ParameterObject @PageableDefault(size = 20, sort = "sku") Pageable pageable) {
+    return new PagedModel<>(listProducts.handle(request.toQuery(pageable)).map(GetProductRes::from));
 }
 ```
 
-- Bind query parameters into a record with `@ModelAttribute`; `@ParameterObject` documents each field as a query parameter.
-- Use boxed types (`Integer`) so absent parameters are `null`; apply defaults in `toQuery()` (`page` → `0`, `size` → `20`).
-- Zero-based pages: `@Min(0) page`, `@Min(1) @Max(100) size`.
+- Bind the filters into a record with `@ModelAttribute`; `@ParameterObject` documents each field as a query parameter.
+- Take `page`, `size`, and `sort` from Spring's `Pageable`; set the defaults with `@PageableDefault` and the limit with `spring.data.web.pageable.max-page-size: 100`. Do not redeclare them in the record.
+- Spring replaces an invalid page or size with the default and caps a large size. An unknown sort property returns `400` from the query record.
+- Use boxed types so absent filters are `null`.
 - Filters are optional and combined with AND before pagination. Document each filter's semantics with `@Schema(description, example)`: exact match, case-insensitive substring, inclusive ranges.
 - Validate ranges (`minPrice <= maxPrice`) with `@AssertTrue`; an inverted range returns `400`.
 
 ## Response records (`dto/res`)
 
 ```java
-public record GetProductRes(UUID id, String sku, String name, BigDecimal price) {
+public record GetProductRes(UUID id, String sku, String name, BigDecimal price, long version) {
     public static GetProductRes from(ProductResult product) { ... }
 }
 ```
 
 - Expose only what the client needs. Creation returns only the ID.
+- Return `version` in every read, and require it in `PUT`. Use `@NotNull Long`, so a missing one is a `400` and not a silent `0`.
 - `from(...)` takes the application result, never a domain model or entity.
-- Map pages with `PageRes.from(pageResult, GetProductRes::from)`.
+- Map pages with `new PagedModel<>(page.map(GetProductRes::from))`.
 
 ## Page envelope
 
-`PageRes<T>` lives in `shared/infrastructure/adapter/in/web/dto/res` and mirrors the application `PageResult<T>`:
+`org.springframework.data.web.PagedModel<T>` gives a stable JSON shape. Never return a `Page` directly or write an envelope:
 
 ```json
-{ "items": [ { "id": "…", "sku": "…" } ], "page": 0, "size": 20, "hasNext": true }
+{
+  "content": [ { "id": "…", "sku": "…" } ],
+  "page": { "size": 20, "number": 0, "totalElements": 41, "totalPages": 3 }
+}
 ```
 
-- `page` and `size` echo the request after defaults are applied.
-- `hasNext` tells the client whether to request `page + 1`; an empty page has `"items": []` and `"hasNext": false`.
-- No `total`: computing it costs a `COUNT` query. Add it only when a client must show totals, as a new field.
+- A page after the last one returns an empty `content` with the correct totals.

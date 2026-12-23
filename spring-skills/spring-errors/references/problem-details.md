@@ -8,7 +8,7 @@
 class ProductExceptionHandler {
     @ExceptionHandler(ProductNotFoundException.class)
     ProblemDetail handleNotFound(ProductNotFoundException exception) {
-        return problem(HttpStatus.NOT_FOUND, exception.getMessage(), ProductErrorCode.PRODUCT_NOT_FOUND);
+        return problem(HttpStatus.NOT_FOUND, exception.getMessage(), ProductErrorCodeEnum.PRODUCT_NOT_FOUND);
     }
 
     private static ProblemDetail problem(HttpStatus status, String detail, Enum<?> code) {
@@ -54,7 +54,7 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 .map(validationErrorMapper::toResponse)
                 .toList();
         var problem = exception.getBody();
-        problem.setProperty("code", CommonErrorCode.VALIDATION_ERROR.name());
+        problem.setProperty("code", CommonErrorCodeEnum.VALIDATION_ERROR.name());
         problem.setProperty("errors", errors);
         return super.handleMethodArgumentNotValid(exception, headers, status, request);
     }
@@ -76,7 +76,7 @@ ProblemDetail handleUnexpected(Exception exception) throws Exception {
     }
     log.error("Unhandled request failure", exception);
     var problem = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred.");
-    problem.setProperty("code", CommonErrorCode.INTERNAL_ERROR.name());
+    problem.setProperty("code", CommonErrorCodeEnum.INTERNAL_ERROR.name());
     return problem;
 }
 ```
@@ -111,7 +111,7 @@ Recommended: declare codes as enums instead of string literals.
 
 | Enum | Location | Values in the reference |
 | --- | --- | --- |
-| `CommonErrorCode` (public) | `shared/infrastructure/adapter/in/web/exception` | `VALIDATION_ERROR`, `INTERNAL_ERROR` |
-| `{Noun}ErrorCode` (package-private) | `{cap}/infrastructure/adapter/in/rest/exception` | `PRODUCT_NOT_FOUND`, `DUPLICATE_PRODUCT_SKU`, `PRODUCT_CONCURRENT_UPDATE` |
+| `CommonErrorCodeEnum` | `shared/infrastructure/adapter/in/web/exception/enums` | `VALIDATION_ERROR`, `INTERNAL_ERROR` |
+| `{Noun}ErrorCodeEnum` | `{cap}/infrastructure/adapter/in/rest/exception/enums` | `PRODUCT_NOT_FOUND`, `DUPLICATE_PRODUCT_SKU`, `PRODUCT_CONCURRENT_UPDATE` |
 
 List every code in the README next to its status and cause. Codes are part of the public contract: never rename one without versioning the API.

@@ -4,7 +4,7 @@ description: "Trigger: Spring domain model, invariants, use case, command, query
 license: Apache-2.0
 metadata:
   author: "darwinlatorre_"
-  version: "1.1.0"
+  version: "1.3.0"
 ---
 
 # Spring Domain and Application
@@ -17,9 +17,9 @@ Use when creating or changing domain models, use cases, ports, handlers, applica
 
 - Domain models and exceptions import no Spring, JPA, or validation types.
 - The domain protects its invariants: no other layer can put a model in an invalid state.
-- Each operation is one `*UseCase` interface with a single `handle(...)` and one `*Handler` implementing only that port.
-- Handlers depend only on ports and the domain; they never see HTTP DTOs, JPA entities, or Spring Data types.
-- Outbound ports speak domain types and application records only.
+- Each operation is one `*UseCase` interface extending the shared `CommandHandler<C, R>` or `QueryHandler<Q, R>`, and one `*Handler` implementing only that port.
+- Handlers depend only on ports and the domain; they never see HTTP DTOs, JPA entities, or Spring Data types other than `Pageable`, `Page`, and `Sort`.
+- Outbound ports speak domain types, application records, and Spring Data `Page` only.
 
 ## Recommended Practices
 
@@ -29,7 +29,8 @@ Use when creating or changing domain models, use cases, ports, handlers, applica
 | State changes | Intention methods (`rename`, `changePrice`); no setters, no `validate()`, no no-arg constructor | A framework requires a no-arg constructor (make it `protected`) |
 | Invariant failures | `Invalid{Noun}Exception extends IllegalArgumentException` carrying the `field` | — |
 | Existence | Ports return `Optional` / `boolean`; the handler throws `{Noun}NotFoundException` | — |
-| Inputs and outputs | `*Command` and `*Query` records; reads return `*Result` or `PageResult<T>`; creation returns only the UUID | The client needs the created resource back |
+| Inputs and outputs | `*Command` and `*Query` records; reads return `*Result` or Spring Data `Page<*Result>`, never a custom page type; creation returns only the UUID | The client needs the created resource back |
+| Edits | The aggregate carries its `version`; the command brings the one the client read, and a different one raises `Stale{Noun}VersionException` | — |
 | Transactions | `@Transactional` on the handler only for read-modify-write across port calls; otherwise the adapter owns it | — |
 | Write events | Logged after commit through a `{Noun}WriteLog` helper | The capability logs no business events |
 

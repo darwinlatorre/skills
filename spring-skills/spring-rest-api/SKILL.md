@@ -4,7 +4,7 @@ description: "Trigger: Spring controller, REST endpoint, request DTO, response D
 license: Apache-2.0
 metadata:
   author: "darwinlatorre_"
-  version: "1.1.0"
+  version: "1.4.0"
 ---
 
 # Spring REST API
@@ -29,8 +29,8 @@ Use when adding or changing controllers, HTTP request or response records, valid
 | Validation | `@Valid` plus Bean Validation mirroring domain and database limits | — |
 | Statuses | `POST` → `201` + absolute `Location` + `{ "id" }`; `GET` → `200`; `PUT` / `DELETE` → `204` | The client needs the created resource |
 | Return type | Body for a plain `200`; `ResponseEntity` only for another status or headers | — |
-| Lists | `PageRes<T>`: `{ "items", "page", "size", "hasNext" }`, no total | Clients must show totals: add `total` |
-| Updates | `PUT` replaces only mutable fields; immutable IDs never appear in the request | Partial updates: use `PATCH` |
+| Lists | `Pageable` in, Spring Data `PagedModel<T>` out: `{ "content", "page": { "size", "number", "totalElements", "totalPages" } }` | — |
+| Updates | `PUT` replaces only mutable fields and requires the `version` that was read; immutable IDs never appear in the request | Partial updates: use `PATCH` |
 | OpenAPI | Off by default, on in `dev`; responses as composed annotations in `{Noun}OpenApiResponses` | — |
 
 ## Decision Gates

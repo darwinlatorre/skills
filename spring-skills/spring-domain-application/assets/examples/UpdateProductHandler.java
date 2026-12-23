@@ -2,6 +2,7 @@ package com.example.app.products.application.command.update;
 
 import com.example.app.products.application.command.logging.ProductWriteLog;
 import com.example.app.products.application.exception.ProductNotFoundException;
+import com.example.app.products.application.exception.StaleProductVersionException;
 import com.example.app.products.application.port.in.UpdateProductUseCase;
 import com.example.app.products.application.port.out.ProductRepositoryPort;
 import lombok.RequiredArgsConstructor;
@@ -16,14 +17,16 @@ public class UpdateProductHandler implements UpdateProductUseCase {
 
     @Override
     @Transactional
-    public void handle(UpdateProductCommand command) {
+    public Void handle(UpdateProductCommand command) {
         var product = productRepositoryPort.findById(command.id())
                 .orElseThrow(() -> new ProductNotFoundException(command.id()));
+        if (product.getVersion() != command.version()) {
+            throw new StaleProductVersionException(command.id());
+        }
         product.rename(command.name());
         product.changePrice(command.price());
-        if (!productRepositoryPort.update(product)) {
-            throw new ProductNotFoundException(command.id());
-        }
+        productRepositoryPort.update(product);
         ProductWriteLog.updated(command.id());
+        return null;
     }
 }

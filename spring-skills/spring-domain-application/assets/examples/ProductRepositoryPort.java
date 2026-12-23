@@ -4,9 +4,11 @@ import java.util.Optional;
 import java.util.UUID;
 
 import com.example.app.products.application.exception.DuplicateProductSkuException;
+import com.example.app.products.application.exception.StaleProductVersionException;
 import com.example.app.products.application.query.list.ListProductsQuery;
 import com.example.app.products.domain.model.Product;
-import com.example.app.shared.application.query.result.PageResult;
+
+import org.springframework.data.domain.Page;
 
 public interface ProductRepositoryPort {
     /**
@@ -20,13 +22,23 @@ public interface ProductRepositoryPort {
 
     Optional<Product> findById(UUID id);
 
-    default PageResult<Product> list(int page, int size) {
-        return list(new ListProductsQuery(page, size));
-    }
+    Page<Product> list(ListProductsQuery query);
 
-    PageResult<Product> list(ListProductsQuery query);
+    /**
+     * Saves the changes of a product.
+     *
+     * @throws StaleProductVersionException
+     *             if another request changed or deleted the product after it was
+     *             read
+     */
+    void update(Product product);
 
-    boolean update(Product product);
-
+    /**
+     * Hides the product in its current state. Returns false if no active product
+     * has the ID.
+     *
+     * @throws StaleProductVersionException
+     *             if another request changes the product during the deletion
+     */
     boolean delete(UUID id);
 }

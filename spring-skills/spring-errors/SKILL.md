@@ -4,7 +4,7 @@ description: "Trigger: Spring exception, error handling, ControllerAdvice, Probl
 license: Apache-2.0
 metadata:
   author: "darwinlatorre_"
-  version: "1.1.0"
+  version: "1.3.0"
 ---
 
 # Spring Errors
@@ -28,10 +28,10 @@ Use when creating exceptions, translating infrastructure failures, or mapping er
 | Advice | `{Noun}ExceptionHandler` scoped by `basePackages`, `@Order(HIGHEST_PRECEDENCE)`; one `GlobalExceptionHandler` extending `ResponseEntityExceptionHandler`, `LOWEST_PRECEDENCE` | — |
 | Not found | `{Noun}NotFoundException` → `404`, `{NOUN}_NOT_FOUND` | — |
 | Taken unique key | Translate the exact constraint → `409`, `DUPLICATE_{NOUN}_{FIELD}` | The key is server-generated (a bug: let it fail) |
-| Concurrent update | `OptimisticLockingFailureException` → `409`, `{NOUN}_CONCURRENT_UPDATE`, detail asks to retry | No `@Version` entities |
+| Concurrent update | `Stale{Noun}VersionException`, raised by the handler and by the adapter → `409`, `{NOUN}_CONCURRENT_UPDATE`, detail asks to read again | — |
 | Domain safety net | `Invalid{Noun}Exception` → `400`, `VALIDATION_ERROR` with `errors[{field, message}]` | Request data can never trigger it |
 | Unexpected failure | Global catch-all → `500`, `INTERNAL_ERROR`, generic detail, log it; rethrow security exceptions | 500s are standardized elsewhere |
-| Codes | `enum {Noun}ErrorCode` (package-private) plus shared `CommonErrorCode` | A capability with a single code |
+| Codes | `{Noun}ErrorCodeEnum` plus shared `CommonErrorCodeEnum`, each in an `enums` package | A capability with a single code |
 | Impossible state | `IllegalStateException`, ending in the generic `500` | — |
 
 ## Decision Gates

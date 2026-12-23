@@ -4,7 +4,7 @@ description: "Trigger: Spring JPA entity, repository, Specification, pagination,
 license: Apache-2.0
 metadata:
   author: "darwinlatorre_"
-  version: "1.1.0"
+  version: "1.4.0"
 ---
 
 # Spring Persistence
@@ -16,20 +16,21 @@ Use when adding or changing JPA entities, mappers, persistence adapters, reposit
 ## Hard Rules
 
 - JPA entities are separate from domain models and never leave `{cap}/infrastructure/adapter/out/persistence`.
-- Only the persistence adapter implements the outbound port and touches Spring Data; it returns domain types or application records.
+- Only the persistence adapter implements the outbound port and touches Spring Data; it returns domain types or application records, alone or in a Spring Data `Page`.
 - The schema changes only through versioned migrations (`ddl-auto: none`). Never edit an applied migration.
 
 ## Recommended Practices
 
 | Practice | Prefer | Adapt when |
 | --- | --- | --- |
-| Mapping | Package-private `{Noun}PersistenceMapper` rebuilding the domain through its builder | — |
-| Assigned IDs | Domain UUID with `Persistable<UUID>`, `isNew()` = `version == null` | The database generates IDs (`@GeneratedValue`, no `Persistable`) |
-| Concurrency | `@Version Long version` | Append-only or never-updated tables |
+| Folders | `entity`, `mappers`, `adapters`, and `repository` under `out/persistence`, each once it holds more than one class | — |
+| Mapping | `{Noun}PersistenceMapper` rebuilding the domain through its builder; package-private until another package needs it | — |
+| Assigned IDs | Domain UUID; the null `@Version` tells Spring Data that the entity is new, so no `Persistable` or `isNew()` | The database generates IDs (`@GeneratedValue`) |
+| Version | `@Version Long version` on every entity, even one that never changes | — |
 | Audit | `@CreationTimestamp` `createdAt`, `updatable = false` | — |
 | Deletion | Soft delete: `deleted` flag filtered in every read, update, and query | No history or legal need: hard delete |
-| Writes | `insert` with `saveAndFlush`; updates mutate the managed entity inside `@Transactional` | — |
-| Queries | `PredicateSpecification` with escaped, case-insensitive `LIKE` and metamodel attributes (`ProductJpaEntity_.sku`); `Slice` turned into `PageResult` | A fixed query fits a derived method |
+| Writes | One private `saveNow` with `saveAndFlush` for inserts and updates; the entity carries the domain version, so Hibernate rejects a stale one | — |
+| Queries | `PredicateSpecification` with escaped, case-insensitive `LIKE` and metamodel attributes (`ProductJpaEntity_.sku`); Spring Data `Pageable` in and `Page` out, with a unique tiebreaker | A fixed query fits a derived method |
 | Constraints | `NOT NULL`, lengths, `CHECK`, `UNIQUE` mirroring the invariants | — |
 | Flyway | Migrates at startup in every profile | Migrations run as a separate deployment step |
 | Session | `spring.jpa.open-in-view: false` | — |

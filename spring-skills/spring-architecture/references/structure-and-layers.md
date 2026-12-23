@@ -20,14 +20,14 @@ infrastructure  ──►  application  ──►  domain
 | Layer | May import | Must not import |
 | --- | --- | --- |
 | `domain` | JDK, Lombok | Spring, Jakarta Persistence, Jakarta Validation, web, application, infrastructure |
-| `application` | `domain`, Spring stereotypes (`@Component`), `@Transactional`, transaction synchronization, SLF4J | Web types, JPA entities, Spring Data, HTTP DTOs, infrastructure |
+| `application` | `domain`, Spring stereotypes (`@Component`), `@Transactional`, transaction synchronization, SLF4J, `org.springframework.data.domain` paging types | Web types, JPA entities, other Spring Data types, HTTP DTOs, infrastructure |
 | `infrastructure` | Everything above, frameworks | Another capability's infrastructure |
 
 Spring annotations in `application` are an accepted pragmatic trade-off: handlers are `@Component` beans and own transaction boundaries. Do not move them to configuration classes to "purify" the layer.
 
 ## Ports
 
-- **Inbound port** (`application/port/in/{Verb}{Noun}UseCase`): one interface per operation with a single `handle(...)` method. Controllers depend on these.
+- **Inbound port** (`application/port/in/{Verb}{Noun}UseCase`): one interface per operation that extends `CommandHandler<C, R>` or `QueryHandler<Q, R>` from `shared/application/cqrs` and declares nothing else. Controllers depend on these.
 - **Outbound port** (`application/port/out/{Noun}RepositoryPort` or `{Noun}Port`): what the application needs from persistence, identity providers, or other systems. Typed with domain models or application records only.
 - Each handler implements exactly one inbound port.
 - Each adapter implements exactly one outbound port.
@@ -39,8 +39,8 @@ Spring annotations in `application` are an accepted pragmatic trade-off: handler
 | HTTP in | `{Op}{Noun}Req` record with Bean Validation, converts with `toCommand()` / `toQuery()` | `CreateProductReq` |
 | Application in (write) | `{Op}{Noun}Command` record | `CreateProductCommand` |
 | Application in (read) | `{Op}{Noun}Query` record | `ListProductsQuery` |
-| Application out | `{Noun}Result` record with `static from(Domain)`; pages as `PageResult<T>` | `ProductResult`, `PageResult<ProductResult>` |
-| HTTP out | `{Op}{Noun}Res` record with `static from(...)`; pages as `PageRes<T>` | `GetProductRes`, `PageRes<GetProductRes>` |
+| Application out | `{Noun}Result` record with `static from(Domain)`; pages as Spring Data `Page<T>` | `ProductResult`, `Page<ProductResult>` |
+| HTTP out | `{Op}{Noun}Res` record with `static from(...)`; pages as Spring Data `PagedModel<T>` | `GetProductRes`, `PagedModel<GetProductRes>` |
 | Persistence | `{Noun}JpaEntity` mapped by `{Noun}PersistenceMapper` | `ProductJpaEntity` |
 
 Never return a domain model or JPA entity from a controller. Never accept an HTTP DTO in the application layer.
@@ -48,7 +48,7 @@ Never return a domain model or JPA entity from a controller. Never accept an HTT
 ## Cross-capability rules
 
 - Consume another capability only through its inbound ports.
-- Put a class in `shared` only when it is business-neutral and needed by more than one capability (global error handling, security, OpenAPI).
+- Put a class in `shared` only when it is business-neutral and needed by more than one capability (CQRS contracts, global error handling, security, OpenAPI).
 - Configuration classes live in `shared/infrastructure/config`.
 
 ## Refactoring existing code

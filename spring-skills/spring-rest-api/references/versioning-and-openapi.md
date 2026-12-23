@@ -19,6 +19,11 @@ spring:
 
 ```yaml
 springdoc:
+  open-api:
+    info:
+      title: Product Catalog API
+      version: "1"
+      description: "Send API-Version: 1 or omit the header to use the default version."
   api-docs:
     enabled: false          # off by default (application.yml)
   swagger-ui:
@@ -32,7 +37,7 @@ springdoc:
 - `paths-to-match` lists the documented resources explicitly; add each new resource.
 - `override-with-generic-response: false` stops `@RestControllerAdvice` handlers from adding generic responses to every operation; document errors per operation instead.
 - Permit the documentation paths in security (`/v3/api-docs`, `/v3/api-docs/**`, `/v3/api-docs.yaml`, `/swagger-ui.html`, `/swagger-ui/**`); API calls still need a session.
-- Declare the API metadata once in `shared/infrastructure/config/OpenApiConfiguration` (`@Configuration(proxyBeanMethods = false)`, package-private) with title, version, and how to send the version header. See [OpenApiConfiguration.java](../assets/examples/OpenApiConfiguration.java).
+- Declare the title, version, and description with `springdoc.open-api.info`, including how to send the version header. Do not add an `OpenAPI` bean for them.
 
 ## Documenting operations
 

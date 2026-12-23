@@ -1,17 +1,17 @@
 ---
 name: spring-configuration
-description: "Trigger: Spring application.yml, profiles, environment variables, secrets, logback, structured logging, ECS, log events. Configure profiles and observable logs."
+description: "Trigger: Spring application.yml, profiles, environment variables, secrets, log format, structured logging, ECS, log events. Configure profiles and observable logs."
 license: Apache-2.0
 metadata:
   author: "darwinlatorre_"
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Spring Configuration and Logging
 
 ## Activation Contract
 
-Use when changing `application*.yml`, profiles, environment variables, secrets, `logback-spring.xml`, log levels, or business log events. Hard Rules are mandatory; Recommended Practices are the preferred approach — adapt them to the case and state why when you deviate.
+Use when changing `application*.yml`, profiles, environment variables, secrets, log format, log levels, or business log events. Hard Rules are mandatory; Recommended Practices are the preferred approach — adapt them to the case and state why when you deviate.
 
 ## Hard Rules
 
@@ -26,7 +26,7 @@ Use when changing `application*.yml`, profiles, environment variables, secrets, 
 | Defaults | Secure by default; `dev` relaxes explicitly (Swagger on, `DEBUG`, cookie `secure: false`) | — |
 | Variables | Short purpose-named variables (`DB_URL`) with no default in shared and `prod`; non-secret local defaults allowed in `dev` | — |
 | Local secrets | An ignored `.env` plus a committed `.env.example` with every variable and placeholder values; each variable documented in the README per profile | — |
-| Log output | stdout only: readable in `dev`, ECS JSON elsewhere, bounded async appender that never drops events | The platform requires files |
+| Log output | stdout only: readable in `dev`, ECS JSON elsewhere, set with `logging.structured.format.console` | The platform requires files |
 | Business events | SLF4J key-values with `event.action` = `{noun}.{past-verb}`; writes at `INFO` after commit, reads at `DEBUG` | — |
 | Request logs | None in the app, no request ID header; rely on proxy access logs | No proxy logs requests |
 | Health | Actuator with only `health` exposed at `/health` (`base-path: /`), probes on, `show-details: never`, public in security | The platform needs metrics or other management endpoints |
@@ -36,7 +36,7 @@ Use when changing `application*.yml`, profiles, environment variables, secrets, 
 | Need | Read |
 | --- | --- |
 | Profile split, variables, secure defaults | [Profiles and secrets](references/profiles-and-secrets.md) |
-| Logback, ECS, async queue, event logs | [Logging](references/logging.md) |
+| Log format, ECS, event logs | [Logging](references/logging.md) |
 | OIDC client and session cookie | [spring-security-bff](../spring-security-bff/SKILL.md) |
 | springdoc toggles | [Versioning and OpenAPI](../spring-rest-api/references/versioning-and-openapi.md) |
 

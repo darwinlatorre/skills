@@ -5,7 +5,9 @@
 | Element | Pattern | Package |
 | --- | --- | --- |
 | Aggregate / entity | `Product` | `{cap}.domain.model` |
+| Enum | `{Noun}Enum` (`ProductStatusEnum`, `ProductErrorCodeEnum`) | `enums` inside the owning package, for example `{cap}.domain.model.enums` |
 | Domain exception | `Invalid{Noun}Exception` | `{cap}.domain.exception` |
+| Shared use case contract | `CommandHandler<C, R>`, `QueryHandler<Q, R>` | `shared.application.cqrs` |
 | Inbound port | `{Verb}{Noun}UseCase` | `{cap}.application.port.in` |
 | Outbound port | `{Noun}RepositoryPort`, `{Noun}Port` | `{cap}.application.port.out` |
 | Command handler + input | `{Verb}{Noun}Handler`, `{Verb}{Noun}Command` | `{cap}.application.command.{verb}` |
@@ -15,8 +17,8 @@
 | Controller | `{Noun}Controller` | `{cap}.infrastructure.adapter.in.rest` |
 | HTTP request / response | `{Verb}{Noun}Req`, `{Verb}{Noun}Res` | `...rest.dto.req`, `...rest.dto.res` |
 | Feature error advice | `{Noun}ExceptionHandler` | `...rest.exception` |
-| JPA entity | `{Noun}JpaEntity` | `{cap}.infrastructure.adapter.out.persistence` |
-| Persistence adapter / mapper | `{Noun}PersistenceAdapter`, `{Noun}PersistenceMapper` | same |
+| JPA entity | `{Noun}JpaEntity` | `{cap}.infrastructure.adapter.out.persistence`; `...persistence.entity` with more than one |
+| Persistence adapter / mapper | `{Noun}PersistenceAdapter`, `{Noun}PersistenceMapper` | same; `...persistence.adapters` and `...persistence.mappers` with more than one |
 | Spring Data repository | `{Noun}JpaRepository`, `{Noun}Specifications` | `...persistence.repository` |
 | Other driven adapter | `{Tech}{Noun}Adapter` (for example `OidcUserAdapter`) | `{cap}.infrastructure.adapter.out.{tech}` |
 | Configuration | `{Topic}Configuration` | `shared.infrastructure.config` |
@@ -52,7 +54,7 @@ Generate with Lombok every piece of boilerplate it covers; hand-write only membe
 | Logger | `@Slf4j` | Any class that logs |
 
 - Records need no Lombok; never replace a record with `@Value`.
-- Hand-write: validation in domain constructors and intention methods, `super(...)` constructors (exceptions, framework subclasses), and `isNew()`-style overrides.
+- Hand-write: validation in domain constructors and intention methods, and `super(...)` constructors (exceptions, framework subclasses).
 - Never use `@Data` on domain models or JPA entities: it exposes setters and generates field-based `equals` / `hashCode`.
 - Avoid experimental Lombok features (`@UtilityClass`, `@ExtensionMethod`).
 

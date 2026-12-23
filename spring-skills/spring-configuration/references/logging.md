@@ -9,20 +9,28 @@
 
 The application writes no log files. Retention and shipping (Loki, Elasticsearch) belong to the runtime that collects stdout (for example Docker's `local` driver with size and file limits).
 
-## `logback-spring.xml`
+## Format
 
-See [logback-spring.xml](../assets/examples/logback-spring.xml).
+Spring Boot writes both formats from properties. Do not add a `logback-spring.xml`.
 
-- `dev` pattern: `%d{HH:mm:ss.SSS} %-5level [%thread] %logger{36} %mdc %msg %kvp%n%ex` — includes MDC and key-value pairs.
-- Other profiles: `org.springframework.boot.logging.logback.StructuredLogEncoder` with `<format>ecs</format>`.
-- Both wrap stdout in an `AsyncAppender`:
+```yaml
+# application.yml
+logging:
+  structured:
+    format:
+      console: ecs
 
-| Setting | Value | Reason |
-| --- | --- | --- |
-| `queueSize` | `2048` | Bounded memory |
-| `discardingThreshold` | `0` | Never drop `INFO`/`DEBUG` when the queue fills |
-| `neverBlock` | `false` | Apply backpressure instead of losing events |
-| `maxFlushTime` | `5000` | Up to five seconds to flush on graceful shutdown |
+# application-dev.yml: an empty format turns structured logging off
+logging:
+  structured:
+    format:
+      console: ""
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level [%thread] %logger{36} %mdc %msg %kvp%n%ex"
+```
+
+- The `dev` pattern includes the MDC and the key-value pairs of business events.
+- Writes to stdout are synchronous. Add a Logback file with an `AsyncAppender` only when a load test shows that logging slows requests, and then set `neverBlock` to `false` and `discardingThreshold` to `0`, so no event is lost.
 
 ## Business events
 

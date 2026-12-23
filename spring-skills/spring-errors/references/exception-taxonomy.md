@@ -60,7 +60,7 @@ try {
 ```java
 @ExceptionHandler(InvalidProductException.class)
 ProblemDetail handleInvalidProduct(InvalidProductException exception) {
-    var problem = problem(HttpStatus.BAD_REQUEST, "Invalid request content.", CommonErrorCode.VALIDATION_ERROR);
+    var problem = problem(HttpStatus.BAD_REQUEST, "Invalid request content.", CommonErrorCodeEnum.VALIDATION_ERROR);
     problem.setProperty("errors", List.of(new ValidationErrorRes(exception.getField(), exception.getMessage())));
     return problem;
 }
@@ -68,19 +68,26 @@ ProblemDetail handleInvalidProduct(InvalidProductException exception) {
 
 Skip it only when the domain exception cannot be triggered by request data.
 
-## Concurrent updates (recommended for `@Version` entities)
+## Concurrent updates
 
-A stale write fails at commit with Spring's `OptimisticLockingFailureException` (Hibernate's `OptimisticLockException` translated). It is raised outside the adapter, so map it in the feature advice instead of translating it to an application exception:
+Someone can change a product between reading and saving it in two ways. Both give the client the same answer:
+
+| Case | Detected by |
+| --- | --- |
+| Two people open the same form and save one after the other | The handler compares the version in the command with the saved one |
+| Two requests read the same version and save at once | `@Version`: `saveAndFlush` fails with `OptimisticLockingFailureException`, which the adapter translates |
+
+Both raise `Stale{Noun}VersionException` from `application/exception`, mapped once in the feature advice:
 
 ```java
-@ExceptionHandler(OptimisticLockingFailureException.class)
-ProblemDetail handleConcurrentUpdate(OptimisticLockingFailureException exception) {
+@ExceptionHandler(StaleProductVersionException.class)
+ProblemDetail handleConcurrentUpdate(StaleProductVersionException exception) {
     return problem(
             HttpStatus.CONFLICT,
-            "The product was changed by another request. Retry the update.",
-            ProductErrorCode.PRODUCT_CONCURRENT_UPDATE
+            "The product was changed by another request. Read it again and retry.",
+            ProductErrorCodeEnum.PRODUCT_CONCURRENT_UPDATE
     );
 }
 ```
 
-The client can retry because the request itself was valid.
+`@Version` alone does not cover the first case: the second request reads the newest row before saving, so the client must send the version it saw. Sending the same request again fails again; the client has to read the product first.

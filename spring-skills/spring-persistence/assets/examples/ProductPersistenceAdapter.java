@@ -4,17 +4,20 @@ import java.util.Optional;
 import java.util.UUID;
 
 import com.example.app.products.application.exception.DuplicateProductSkuException;
+import com.example.app.products.application.exception.StaleProductVersionException;
 import com.example.app.products.application.port.out.ProductRepositoryPort;
 import com.example.app.products.application.query.list.ListProductsQuery;
 import com.example.app.products.domain.model.Product;
 import com.example.app.products.infrastructure.adapter.out.persistence.repository.ProductJpaRepository;
 import com.example.app.products.infrastructure.adapter.out.persistence.repository.ProductSpecifications;
-import com.example.app.shared.application.query.result.PageResult;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.exception.ConstraintViolationException;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,21 +31,9 @@ public class ProductPersistenceAdapter implements ProductRepositoryPort {
     private final ProductJpaRepository productJpaRepository;
     private final ProductPersistenceMapper mapper;
 
-    // This example maps the SKU constraint to a specific 409 the client can fix.
-    // Other insert failures propagate unchanged.
     @Override
     public void insert(Product product) {
-        var entity = mapper.toJpaEntity(product);
-        try {
-            productJpaRepository.saveAndFlush(entity);
-        } catch (DataIntegrityViolationException exception) {
-            if (exception.getCause() instanceof ConstraintViolationException violation
-                    && SKU_UNIQUE_CONSTRAINT.equals(violation.getConstraintName())
-                    && UNIQUE_VIOLATION.equals(violation.getSQLState())) {
-                throw new DuplicateProductSkuException(exception);
-            }
-            throw exception;
-        }
+        saveNow(mapper.toJpaEntity(product));
     }
 
     @Override
@@ -51,31 +42,16 @@ public class ProductPersistenceAdapter implements ProductRepositoryPort {
     }
 
     @Override
-    public PageResult<Product> list(ListProductsQuery query) {
-        var page = PageRequest.of(query.page(), query.size(), Sort.by(ProductJpaEntity_.SKU));
-        var slice = productJpaRepository.findBy(
+    public Page<Product> list(ListProductsQuery query) {
+        return productJpaRepository.findBy(
                 ProductSpecifications.activeMatching(query),
-                results -> results.slice(page)
-        );
-        return new PageResult<>(
-                slice.getContent().stream().map(mapper::toDomain).toList(),
-                query.page(),
-                query.size(),
-                slice.hasNext()
-        );
+                results -> results.page(withStableOrder(query.pageable()))
+        ).map(mapper::toDomain);
     }
 
     @Override
-    @Transactional
-    public boolean update(Product product) {
-        var existing = findActiveEntity(product.getId());
-        if (existing.isEmpty()) {
-            return false;
-        }
-        var entity = existing.orElseThrow();
-        entity.setName(product.getName());
-        entity.setPrice(product.getPrice());
-        return true;
+    public void update(Product product) {
+        saveNow(mapper.toJpaEntity(product));
     }
 
     @Override
@@ -85,8 +61,38 @@ public class ProductPersistenceAdapter implements ProductRepositoryPort {
         if (existing.isEmpty()) {
             return false;
         }
-        existing.orElseThrow().markDeleted();
+        var entity = existing.orElseThrow();
+        entity.markDeleted();
+        saveNow(entity);
         return true;
+    }
+
+    /** Orders equal products by ID, so pages never repeat or skip one. */
+    private static Pageable withStableOrder(Pageable pageable) {
+        var sort = pageable.getSort().and(Sort.by(ProductJpaEntity_.ID));
+        return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), sort);
+    }
+
+    /**
+     * Inserts an entity without a version and updates any other. Hibernate rejects
+     * a version that is no longer the saved one. Writes immediately, so conflicts
+     * are reported here and not at commit.
+     */
+    private void saveNow(ProductJpaEntity entity) {
+        try {
+            productJpaRepository.saveAndFlush(entity);
+        } catch (OptimisticLockingFailureException exception) {
+            throw new StaleProductVersionException(entity.getId(), exception);
+        } catch (DataIntegrityViolationException exception) {
+            // Only the SKU conflict is one the client can fix. Other failures propagate
+            // unchanged.
+            if (exception.getCause() instanceof ConstraintViolationException violation
+                    && SKU_UNIQUE_CONSTRAINT.equals(violation.getConstraintName())
+                    && UNIQUE_VIOLATION.equals(violation.getSQLState())) {
+                throw new DuplicateProductSkuException(exception);
+            }
+            throw exception;
+        }
     }
 
     private Optional<ProductJpaEntity> findActiveEntity(UUID id) {

@@ -3,10 +3,11 @@ src/main/java/com/example/app/
   products/                                   # business capability (screams the domain)
     domain/
       model/Product.java                      # aggregate with invariants
+      model/enums/ProductStatusEnum.java      # every enum: *Enum, in an enums package
       exception/InvalidProductException.java  # invariant violation
     application/
       port/
-        in/CreateProductUseCase.java          # one interface per operation
+        in/CreateProductUseCase.java          # extends CommandHandler or QueryHandler
         in/GetProductUseCase.java
         out/ProductRepositoryPort.java        # what the application needs from the outside
       command/
@@ -24,6 +25,7 @@ src/main/java/com/example/app/
       exception/
         ProductNotFoundException.java
         DuplicateProductSkuException.java
+        InvalidProductQueryException.java     # unknown sort property, inverted range
     infrastructure/
       adapter/
         in/rest/
@@ -35,7 +37,8 @@ src/main/java/com/example/app/
           dto/res/CreateProductRes.java
           dto/res/GetProductRes.java
           exception/ProductExceptionHandler.java
-        out/persistence/
+          exception/enums/ProductErrorCodeEnum.java
+        out/persistence/                      # more than one of a kind: entity/, mappers/, adapters/
           ProductJpaEntity.java
           ProductPersistenceAdapter.java      # implements ProductRepositoryPort
           ProductPersistenceMapper.java
@@ -51,20 +54,19 @@ src/main/java/com/example/app/
     infrastructure/adapter/out/security/OidcUserAdapter.java
   shared/                                     # business-neutral only
     application/
-      query/result/PageResult.java            # page of results + hasNext
+      cqrs/CommandHandler.java                # R handle(C command)
+      cqrs/QueryHandler.java                  # R handle(Q query)
     infrastructure/
-      adapter/in/web/dto/res/PageRes.java     # HTTP page envelope
       adapter/in/web/exception/GlobalExceptionHandler.java
+      adapter/in/web/exception/enums/CommonErrorCodeEnum.java
       adapter/in/web/exception/dto/ValidationErrorRes.java
       adapter/in/web/exception/mapper/ValidationErrorMapper.java
       config/SecurityConfiguration.java
       config/SpaOidcLogoutSuccessHandler.java
-      config/OpenApiConfiguration.java
 
 src/main/resources/
   application.yml
   application-dev.yml
   application-prod.yml
-  logback-spring.xml
   db/migration/V1__create_products.sql
   db/migration/V2__add_product_created_at.sql
